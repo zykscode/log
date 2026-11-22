@@ -39,6 +39,7 @@ import { Logo as Logo_2ec3e47bf0d2c1bcec071e0c669a53fc } from '@/payload/admin/L
 import { NavLinks as NavLinks_556deae2361c94cb65ae87ae48f787ff } from '@/payload/admin/NavLinks'
 import { Dashboard as Dashboard_84a41906d066def45718a662e1d5f79a } from '@/payload/admin/Dashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -82,5 +83,6 @@ export const importMap = {
   "@/payload/admin/Logo#Logo": Logo_2ec3e47bf0d2c1bcec071e0c669a53fc,
   "@/payload/admin/NavLinks#NavLinks": NavLinks_556deae2361c94cb65ae87ae48f787ff,
   "@/payload/admin/Dashboard#Dashboard": Dashboard_84a41906d066def45718a662e1d5f79a,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

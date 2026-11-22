@@ -37,17 +37,21 @@ if (!databaseUrl && process.env.VERCEL) {
 
 /** Uploads: local disk by default; Vercel Blob or any S3-compatible bucket (R2, B2, AWS) when configured. */
 function storagePlugins(): Plugin[] {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    return [
-      vercelBlobStorage({
-        collections: { media: true },
-        token: process.env.BLOB_READ_WRITE_TOKEN,
-      }),
-    ];
-  }
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+  // Always registered with `alwaysInsertFields`, so the media table has the
+  // same columns (`prefix`, `_objectKey`) in every environment — with or
+  // without a storage token — and migrations made locally match production.
+  const blob = vercelBlobStorage({
+    enabled: Boolean(blobToken),
+    alwaysInsertFields: true,
+    collections: { media: true },
+    token: blobToken,
+  });
+  if (blobToken) return [blob];
   if (process.env.S3_BUCKET) {
     const publicUrl = process.env.S3_PUBLIC_URL?.replace(/\/$/, '');
     return [
+      blob,
       s3Storage({
         bucket: process.env.S3_BUCKET,
         collections: {
@@ -72,7 +76,7 @@ function storagePlugins(): Plugin[] {
       }),
     ];
   }
-  return [];
+  return [blob];
 }
 
 export default buildConfig({
