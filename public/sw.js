@@ -3,7 +3,7 @@
  *  pages      network-first (4 s), falls back to the saved/recent copy, then /offline
  *  saved      pages the reader chose "Save for offline" — kept until removed
  *  static     /_next/static/*, fonts, icons — cache-first (file names are hashed)
- *  images     stale-while-revalidate, capped
+ *  images     stale-while-revalidate, capped (incl. media on the Vercel Blob CDN)
  *  never      /admin, /api (except media files), /next/* (except share images),
  *             author-mode / private responses, Next.js data requests
  */
@@ -16,6 +16,9 @@ const OFFLINE_URL = '/offline';
 const PRECACHE = [OFFLINE_URL, '/manifest.webmanifest', '/favicon.ico', '/icons/icon-192.png', '/icons/icon-512.png'];
 const MAX_PAGES = 60;
 const MAX_IMAGES = 300;
+// Media hosts that send CORS headers: fetched in `cors` mode so cached copies
+// are real responses, not opaque ones (which browsers count as ~7 MB each).
+const CORS_IMAGE_HOSTS = [/\.public\.blob\.vercel-storage\.com$/];
 const NEVER = [/^\/admin/, /^\/api\/(?!media\/file\/)/, /^\/next\/(?!og)/, /^\/_next\/webpack-hmr/, /^\/sw\.js$/, /^\/__nextjs/];
 
 self.addEventListener('install', (event) => {
@@ -115,10 +118,18 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
+function fetchImage(input) {
+  const url = new URL(typeof input === 'string' ? input : input.url, self.location.origin);
+  if (url.origin !== self.location.origin && CORS_IMAGE_HOSTS.some((re) => re.test(url.hostname))) {
+    return fetch(url.href, { mode: 'cors', credentials: 'omit' });
+  }
+  return typeof input === 'string' ? fetch(url.href) : fetch(input);
+}
+
 async function staleWhileRevalidate(event, cacheName, max) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(event.request);
-  const refresh = fetch(event.request)
+  const refresh = fetchImage(event.request)
     .then((response) => {
       if (response.ok || response.type === 'opaque') {
         cache.put(event.request, response.clone()).then(() => trim(cacheName, max));
@@ -180,7 +191,10 @@ self.addEventListener('message', (event) => {
                 const assetUrl = new URL(asset, self.location.origin);
                 const target = assetUrl.pathname.startsWith('/_next/static/') ? await caches.open(STATIC_CACHE) : images;
                 if (await target.match(assetUrl.href)) return;
-                const res = await fetch(assetUrl.href, { mode: assetUrl.origin === self.location.origin ? 'same-origin' : 'no-cors' });
+                const res =
+                  assetUrl.origin === self.location.origin || CORS_IMAGE_HOSTS.some((re) => re.test(assetUrl.hostname))
+                    ? await fetchImage(assetUrl.href)
+                    : await fetch(assetUrl.href, { mode: 'no-cors' });
                 if (res.ok || res.type === 'opaque') await target.put(assetUrl.href, res);
               } catch {
                 /* skip asset */

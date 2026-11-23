@@ -44,7 +44,12 @@ function storagePlugins(): Plugin[] {
   const blob = vercelBlobStorage({
     enabled: Boolean(blobToken),
     alwaysInsertFields: true,
-    collections: { media: true },
+    // Media is public, so file URLs point straight at the Blob CDN instead of
+    // being proxied through a serverless function on every view.
+    collections: { media: { disablePayloadAccessControl: true } },
+    // The admin uploads files from the browser straight to Blob, which avoids
+    // Vercel's 4.5 MB request-body limit. Needs a read-write token (not OIDC).
+    clientUploads: true,
     token: blobToken,
   });
   if (blobToken) return [blob];

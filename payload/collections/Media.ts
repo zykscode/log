@@ -12,14 +12,21 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const generateBlur: CollectionBeforeChangeHook = async ({ data, req }) => {
   const file = req.file;
   if (
-    !file?.data ||
+    !file ||
     !file.mimetype?.startsWith('image/') ||
     file.mimetype === 'image/svg+xml'
   ) {
     return data;
   }
+  // Browser (client) uploads arrive as a temp file with an empty `data` buffer.
+  const input = file.tempFilePath
+    ? file.tempFilePath
+    : file.data?.length
+      ? file.data
+      : null;
+  if (!input) return data;
   try {
-    const buffer = await sharp(file.data)
+    const buffer = await sharp(input)
       .resize(16, 16, { fit: 'inside' })
       .webp({ quality: 50 })
       .toBuffer();

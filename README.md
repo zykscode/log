@@ -52,8 +52,11 @@ lists, feeds, search, sitemap) or *Private* (only you). **Author mode** (admin s
 
 1. **Database — Turso** (free): `turso db create zykson`, then copy the URL and a token into
    `DATABASE_URL` / `DATABASE_AUTH_TOKEN`.
-2. **Media — Vercel Blob** (Vercel → Storage → Blob → connect) *or* **Cloudflare R2**
-   (10 GB free, no egress) via the `S3_*` variables.
+2. **Media — Vercel Blob** (Vercel → Storage → Blob, **public** access; when connecting,
+   tick *Add a read-write token env var* so `BLOB_READ_WRITE_TOKEN` is set) *or*
+   **Cloudflare R2** (10 GB free, no egress) via the `S3_*` variables. With Blob, the admin
+   uploads files straight from the browser (no 4.5 MB limit) and images are served from
+   the Blob CDN.
 3. **Hosting — Vercel Hobby**: import the repo, set the variables from `.env.example`
    (`PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`, database, storage). Vercel runs the
    `vercel-build` script: production builds apply database migrations first; preview
