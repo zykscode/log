@@ -10,6 +10,11 @@ import {
   REST_PUT,
 } from '@payloadcms/next/routes';
 
+// Image uploads fetch the original from storage and generate five resized
+// versions; large photos can take longer than Vercel's 10 s default.
+// 60 s is the Hobby-plan maximum without Fluid compute.
+export const maxDuration = 60;
+
 export const GET = REST_GET(config);
 export const POST = REST_POST(config);
 export const DELETE = REST_DELETE(config);

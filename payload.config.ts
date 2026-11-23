@@ -4,7 +4,9 @@ import { seoPlugin } from '@payloadcms/plugin-seo';
 import { s3Storage } from '@payloadcms/storage-s3';
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob';
 import path from 'path';
-import { buildConfig, type Plugin } from 'payload';
+import { buildConfig, type CollectionSlug, type Plugin } from 'payload';
+import { getSafeFileName } from 'payload/internal';
+import { getSanitizedUploadFilename } from 'payload/shared';
 import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 
@@ -35,6 +37,53 @@ if (!databaseUrl && process.env.VERCEL) {
   );
 }
 
+/**
+ * Browser (client) uploads: choose a filename no other media item uses *before*
+ * the file goes to Blob. Otherwise Payload renames a duplicate (photo.jpg →
+ * photo-1.jpg) only after the browser has already stored photo.jpg, and the
+ * new record points at a file that does not exist. (Payload ≤ 3.94.1.)
+ */
+const uniqueClientUploadNames: Plugin = (config) => ({
+  ...config,
+  endpoints: (config.endpoints ?? []).map((endpoint) => {
+    if (!endpoint.path.startsWith('/vercel-blob-client-upload-route')) {
+      return endpoint;
+    }
+    const handler = endpoint.handler;
+    return {
+      ...endpoint,
+      handler: async (req) => {
+        if (
+          !req.user ||
+          !req.json ||
+          req.searchParams.get('issue-client-upload') !== '1'
+        ) {
+          return handler(req);
+        }
+        const body = (await req.json()) as {
+          collectionSlug?: CollectionSlug;
+          filename?: unknown;
+        } | null;
+        const slug = body?.collectionSlug;
+        if (
+          body &&
+          typeof body.filename === 'string' &&
+          typeof slug === 'string' &&
+          req.payload.collections[slug]?.config.upload
+        ) {
+          body.filename = await getSafeFileName({
+            collectionSlug: slug,
+            desiredFilename: getSanitizedUploadFilename(body.filename),
+            req,
+          });
+        }
+        req.json = async () => body;
+        return handler(req);
+      },
+    };
+  }),
+});
+
 /** Uploads: local disk by default; Vercel Blob or any S3-compatible bucket (R2, B2, AWS) when configured. */
 function storagePlugins(): Plugin[] {
   const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
@@ -52,7 +101,7 @@ function storagePlugins(): Plugin[] {
     clientUploads: true,
     token: blobToken,
   });
-  if (blobToken) return [blob];
+  if (blobToken) return [blob, uniqueClientUploadNames];
   if (process.env.S3_BUCKET) {
     const publicUrl = process.env.S3_PUBLIC_URL?.replace(/\/$/, '');
     return [
