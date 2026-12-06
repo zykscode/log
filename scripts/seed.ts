@@ -115,6 +115,10 @@ async function main() {
   if (process.env.SEED_RESET) {
     payload.logger.warn('SEED_RESET=1 → deleting existing content…');
     for (const collection of [
+      'notes',
+      'books',
+      'courses',
+      'tracks',
       'posts',
       'journal',
       'projects',
@@ -837,7 +841,7 @@ async function main() {
       }),
     ),
   });
-  await project({
+  const fieldnotes = await project({
     title: 'Fieldnotes',
     summary:
       'A tiny writing app for capturing thoughts on the go, synced to Markdown.',
@@ -870,6 +874,322 @@ async function main() {
       p('A loud, flexible identity built around a custom wordmark.'),
     ),
   });
+
+  /* ---------- learning ---------- */
+  const create = (collection: string, data: Record<string, unknown>) =>
+    payload.create({
+      collection: collection as 'notes',
+      data: { _status: 'published', visibility: 'public', ...data } as never,
+      overrideAccess: true,
+      context: ctx,
+    });
+  const year = new Date().getUTCFullYear();
+  const session = `${year}/${year + 1}`;
+  const lastSession = `${year - 1}/${year}`;
+  const learnTag = await tag('Learning');
+
+  const rust = await create('tracks', {
+    title: 'Rust',
+    emoji: '🦀',
+    status: 'learning',
+    startedAt: daysAgo(90),
+    sortOrder: 1,
+    summary:
+      'Learning a systems language properly: ownership, lifetimes, and writing fast tools without fear.',
+    goals: [
+      { text: 'Finish the official book', done: true },
+      { text: 'Rewrite a small CLI tool in Rust', done: true },
+      { text: 'Understand lifetimes without guessing', done: false },
+      { text: 'Contribute a fix to an open-source crate', done: false },
+    ],
+    resources: [
+      {
+        label: 'The Rust Programming Language',
+        url: 'https://doc.rust-lang.org/book/',
+        kind: 'book',
+        done: true,
+      },
+      {
+        label: 'Rustlings exercises',
+        url: 'https://github.com/rust-lang/rustlings',
+        kind: 'tool',
+        done: false,
+      },
+    ],
+    tags: [learnTag.id, tags.tools.id],
+    content: doc(
+      p(
+        'Why Rust? I want one language that is as fast as C for the tools I build, without the footguns.',
+      ),
+    ),
+  });
+  const piano = await create('tracks', {
+    title: 'Piano',
+    emoji: '🎹',
+    status: 'exploring',
+    startedAt: daysAgo(40),
+    sortOrder: 2,
+    summary: 'Fifteen minutes a day, mostly scales and one song at a time.',
+    goals: [
+      { text: 'Play all major scales hands together', done: false },
+      { text: 'Learn one full piece by ear', done: false },
+    ],
+    tags: [learnTag.id, tags.music.id],
+  });
+
+  const course = (data: Record<string, unknown>) =>
+    create('courses', { institution: 'University of Lagos', ...data });
+  const dsa = await course({
+    title: 'Data Structures & Algorithms',
+    code: 'CSC 201',
+    kind: 'academic',
+    status: 'in-progress',
+    academicYear: session,
+    term: 'First semester',
+    credits: 3,
+    instructor: 'Dr. A. Okafor',
+    startDate: daysAgo(80),
+    summary:
+      'Arrays, lists, trees, graphs, and how to reason about the cost of an algorithm.',
+    modules: [
+      { title: 'Complexity and Big-O', week: 'Week 1', done: true },
+      { title: 'Arrays, lists and stacks', week: 'Week 2', done: true },
+      { title: 'Hash tables', week: 'Week 4', done: true },
+      { title: 'Trees and heaps', week: 'Week 6', done: true },
+      { title: 'Graphs: BFS and DFS', week: 'Week 8', done: false },
+      { title: 'Shortest paths', week: 'Week 10', done: false },
+      { title: 'Dynamic programming', week: 'Week 12', done: false },
+    ],
+    links: [{ label: 'Course page', url: 'https://example.com/csc201' }],
+    tags: [learnTag.id],
+    content: doc(
+      p(
+        'The course I was most nervous about, and so far the one I enjoy most. Writing every structure from scratch makes them stick.',
+      ),
+    ),
+  });
+  const linalg = await course({
+    title: 'Linear Algebra',
+    code: 'MTH 203',
+    kind: 'academic',
+    status: 'in-progress',
+    academicYear: session,
+    term: 'First semester',
+    credits: 3,
+    startDate: daysAgo(80),
+    summary: 'Vectors, matrices, and the geometry behind them.',
+    modules: [
+      { title: 'Vectors and spans', done: true },
+      { title: 'Matrix multiplication', done: true },
+      { title: 'Determinants', done: true },
+      { title: 'Eigenvalues and eigenvectors', done: false },
+    ],
+    tags: [learnTag.id],
+  });
+  await course({
+    title: 'Technical Writing',
+    code: 'GST 211',
+    kind: 'academic',
+    status: 'planned',
+    academicYear: session,
+    term: 'Second semester',
+    credits: 2,
+    startDate: daysAgo(-60),
+    summary: 'Writing documentation and reports people actually read.',
+  });
+  await course({
+    title: 'Introduction to Programming',
+    code: 'CSC 101',
+    kind: 'academic',
+    status: 'completed',
+    academicYear: lastSession,
+    term: 'First semester',
+    credits: 3,
+    startDate: daysAgo(440),
+    endDate: daysAgo(330),
+    grade: 'A',
+    showGrade: true,
+    summary: 'Python from zero: control flow, functions, files and testing.',
+    modules: [
+      { title: 'Variables and control flow', done: true },
+      { title: 'Functions and modules', done: true },
+      { title: 'Files and testing', done: true },
+    ],
+  });
+  await course({
+    title: 'Machine Learning Foundations',
+    kind: 'online',
+    status: 'in-progress',
+    institution: 'Online course',
+    startDate: daysAgo(30),
+    summary: 'A self-paced course on the maths and practice of ML.',
+    modules: [
+      { title: 'Linear regression', done: true },
+      { title: 'Gradient descent', done: true },
+      { title: 'Classification', done: false },
+      { title: 'Neural networks', done: false },
+    ],
+  });
+
+  const clrs = await create('books', {
+    title: 'Introduction to Algorithms',
+    author: 'Cormen, Leiserson, Rivest & Stein',
+    status: 'reading',
+    format: 'print',
+    pages: 1312,
+    startedAt: daysAgo(75),
+    course: dsa.id,
+    summary: 'The CSC 201 textbook. Dense, but every proof earns its place.',
+    tags: [learnTag.id],
+  });
+  await create('books', {
+    title: 'The Creative Act',
+    author: 'Rick Rubin',
+    status: 'finished',
+    rating: '5',
+    format: 'ebook',
+    pages: 432,
+    startedAt: daysAgo(70),
+    finishedAt: daysAgo(35),
+    favourite: true,
+    summary: 'Short chapters on paying attention. I underlined half of it.',
+    highlights: [
+      {
+        quote: 'The work reveals itself as you go.',
+        location: 'Chapter 12',
+      },
+    ],
+    tags: [tags.writing.id],
+    content: doc(
+      p(
+        'Less a how-to than a way of looking. I read a chapter each morning before studying.',
+      ),
+    ),
+  });
+  await create('books', {
+    title: 'Piranesi',
+    author: 'Susanna Clarke',
+    status: 'finished',
+    rating: '4',
+    format: 'print',
+    pages: 272,
+    startedAt: daysAgo(150),
+    finishedAt: daysAgo(130),
+    summary: 'A strange, gentle book about a house of endless halls.',
+  });
+  const systems = await create('books', {
+    title: 'Thinking in Systems',
+    author: 'Donella H. Meadows',
+    status: 'want',
+    summary: 'Recommended by my linear algebra lecturer.',
+  });
+
+  const note = (data: Record<string, unknown>) =>
+    create('notes', { tags: [learnTag.id], ...data });
+  await note({
+    title: 'Big-O is about growth, not speed',
+    type: 'lecture',
+    course: dsa.id,
+    week: 'Week 1',
+    studyMinutes: 90,
+    publishedAt: daysAgo(76, 14),
+    takeaways: [
+      { text: 'Big-O describes how cost grows with input size.' },
+      { text: 'Drop constants and lower-order terms.' },
+      { text: 'O(n log n) is the best a comparison sort can do.' },
+    ],
+    questions: [
+      {
+        text: 'Why is quicksort fast in practice if its worst case is O(n²)?',
+        answered: true,
+      },
+      { text: 'When does amortised analysis matter?', answered: false },
+    ],
+    content: doc(
+      p(
+        'Today we stopped timing programs and started counting steps. The point is not how fast code runs on my laptop, but how the work grows when the input doubles.',
+      ),
+      block('code', {
+        language: 'python',
+        code: 'def contains(items, target):\n    for item in items:  # n steps in the worst case\n        if item == target:\n            return True\n    return False',
+      }),
+      p('A linear scan is O(n). Binary search on a sorted list is O(log n).'),
+    ),
+  });
+  await note({
+    title: 'Eigenvectors: the directions a matrix only stretches',
+    type: 'study',
+    course: linalg.id,
+    studyMinutes: 120,
+    publishedAt: daysAgo(20, 18),
+    content: doc(
+      p(
+        'An eigenvector of a matrix is a direction that the matrix does not rotate, only scales. The scale factor is the eigenvalue.',
+      ),
+      block('math', {
+        latex: 'A\\mathbf{v} = \\lambda \\mathbf{v}',
+        caption: 'The defining equation',
+      }),
+    ),
+    takeaways: [{ text: 'Find λ from det(A − λI) = 0, then solve for v.' }],
+  });
+  await note({
+    title: 'Ownership finally clicked',
+    type: 'til',
+    track: rust.id,
+    studyMinutes: 45,
+    publishedAt: daysAgo(12, 21),
+    content: doc(
+      p(
+        'Each value has exactly one owner. Passing it to a function moves it, unless I borrow it with a reference.',
+      ),
+      block('code', {
+        language: 'rust',
+        code: 'fn len(s: &String) -> usize {\n    s.len() // borrowed, not moved\n}\n\nlet name = String::from("zyk");\nlet n = len(&name);\nprintln!("{name} has {n} letters");',
+      }),
+    ),
+  });
+  await note({
+    title: 'Hash tables cheat sheet',
+    type: 'summary',
+    course: dsa.id,
+    week: 'Week 4',
+    studyMinutes: 60,
+    publishedAt: daysAgo(55, 16),
+    book: clrs.id,
+    content: doc(
+      ul(
+        'Average lookup, insert and delete: O(1).',
+        'Worst case: O(n), when everything collides.',
+        'Keep the load factor below about 0.75, then resize.',
+      ),
+    ),
+  });
+  await note({
+    title: 'Using SQLite full-text search in Fieldnotes',
+    type: 'til',
+    project: fieldnotes.id,
+    studyMinutes: 30,
+    publishedAt: daysAgo(5, 11),
+    content: doc(
+      p(
+        'SQLite ships with FTS5. One virtual table gave the app instant search with no extra server.',
+      ),
+    ),
+  });
+  await note({
+    title: 'Halfway through the semester',
+    type: 'reflection',
+    studyMinutes: 20,
+    publishedAt: daysAgo(2, 20),
+    content: doc(
+      p(
+        'Writing a note after every class has been the best habit of the year. Revision is now reading my own words instead of starting from zero.',
+      ),
+    ),
+  });
+  void piano;
+  void systems;
 
   /* ---------- pages ---------- */
   const page = (data: Record<string, unknown>) =>
@@ -1129,7 +1449,8 @@ async function main() {
         { label: 'Journal', url: '/journal', inHeader: true },
         { label: 'Diary', url: '/diary', inHeader: false },
         { label: 'Work', url: '/work', inHeader: true },
-        { label: 'Archive', url: '/archive', inHeader: true },
+        { label: 'Learning', url: '/learning', inHeader: true },
+        { label: 'Archive', url: '/archive', inHeader: false },
         { label: 'About', url: '/about', inHeader: false },
       ],
       socials: [

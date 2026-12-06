@@ -113,7 +113,8 @@ export const Settings: GlobalConfig = {
                 { label: 'Journal', url: '/journal', inHeader: true },
                 { label: 'Diary', url: '/diary', inHeader: false },
                 { label: 'Work', url: '/work', inHeader: true },
-                { label: 'Archive', url: '/archive', inHeader: true },
+                { label: 'Learning', url: '/learning', inHeader: true },
+                { label: 'Archive', url: '/archive', inHeader: false },
                 { label: 'About', url: '/about', inHeader: false },
               ],
               fields: [

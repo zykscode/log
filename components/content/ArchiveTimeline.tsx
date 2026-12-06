@@ -7,7 +7,15 @@ import { cn } from '@/lib/utils';
 
 export type ArchiveRow = {
   key: string;
-  kind: 'post' | 'journal' | 'diary' | 'project';
+  kind:
+    | 'post'
+    | 'journal'
+    | 'diary'
+    | 'project'
+    | 'note'
+    | 'course'
+    | 'book'
+    | 'track';
   title: string;
   href: string;
   date: string;
@@ -23,6 +31,7 @@ const KINDS = [
   { value: 'journal', label: 'Journal' },
   { value: 'diary', label: 'Diary' },
   { value: 'project', label: 'Work' },
+  { value: 'note', label: 'Learning' },
 ] as const;
 
 /** Year → month timeline of everything, filterable by type. */
@@ -136,7 +145,11 @@ export function ArchiveTimeline({ rows }: { rows: ArchiveRow[] }) {
                         )}
                       </span>
                       <span className="eyebrow hidden shrink-0 text-[0.62rem] text-accent sm:inline">
-                        {r.kind === 'project' ? 'work' : r.kind}
+                        {r.kind === 'project'
+                          ? 'work'
+                          : r.kind === 'note'
+                            ? 'learning'
+                            : r.kind}
                       </span>
                     </li>
                   ))}

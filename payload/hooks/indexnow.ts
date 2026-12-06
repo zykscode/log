@@ -19,6 +19,15 @@ export function pingIndexNow(
   if (collection === 'posts') urls.push(absoluteUrl('/blog'));
   if (collection === 'journal')
     urls.push(absoluteUrl(doc.type === 'diary' ? '/diary' : '/journal'));
+  if (['notes', 'courses', 'books', 'tracks'].includes(collection)) {
+    urls.push(absoluteUrl('/learning'));
+    if (collection === 'notes') urls.push(absoluteUrl('/learning/notes'));
+    if (collection === 'books') urls.push(absoluteUrl('/learning/books'));
+    if (collection === 'courses') {
+      urls.push(absoluteUrl('/learning/courses'));
+      urls.push(absoluteUrl('/learning/academics'));
+    }
+  }
   void fetch('https://api.indexnow.org/indexnow', {
     method: 'POST',
     headers: { 'content-type': 'application/json; charset=utf-8' },

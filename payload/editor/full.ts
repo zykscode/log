@@ -83,7 +83,16 @@ export const richEditor = lexicalEditor({
     ),
     HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
     LinkFeature({
-      enabledCollections: ['posts', 'journal', 'projects', 'pages'],
+      enabledCollections: [
+        'posts',
+        'journal',
+        'projects',
+        'pages',
+        'notes',
+        'courses',
+        'books',
+        'tracks',
+      ],
       fields: ({ defaultFields }) => [
         ...defaultFields,
         {

@@ -1,7 +1,17 @@
 /** Single source of truth for where each kind of document lives on the site. */
 
 export type DocCollection =
-  'posts' | 'journal' | 'projects' | 'pages' | 'tags' | 'categories' | 'series';
+  | 'posts'
+  | 'journal'
+  | 'projects'
+  | 'pages'
+  | 'tags'
+  | 'categories'
+  | 'series'
+  | 'courses'
+  | 'notes'
+  | 'books'
+  | 'tracks';
 
 type DocLike =
   { slug?: string | null; type?: string | null } | null | undefined;
@@ -26,6 +36,14 @@ export function docPath(
       return `/blog/category/${slug}`;
     case 'series':
       return `/series/${slug}`;
+    case 'courses':
+      return `/learning/courses/${slug}`;
+    case 'notes':
+      return `/learning/notes/${slug}`;
+    case 'books':
+      return `/learning/books/${slug}`;
+    case 'tracks':
+      return `/learning/tracks/${slug}`;
     default:
       return '/';
   }

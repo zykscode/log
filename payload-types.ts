@@ -70,6 +70,10 @@ export interface Config {
     posts: Post;
     journal: Journal;
     projects: Project;
+    courses: Course;
+    notes: Note;
+    books: Book;
+    tracks: Track;
     pages: Page;
     categories: Category;
     tags: Tag;
@@ -83,11 +87,28 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    courses: {
+      notes: 'notes';
+      books: 'books';
+    };
+    books: {
+      notes: 'notes';
+    };
+    tracks: {
+      notes: 'notes';
+      courses: 'courses';
+      books: 'books';
+    };
+  };
   collectionsSelect: {
     posts: PostsSelect<false> | PostsSelect<true>;
     journal: JournalSelect<false> | JournalSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    courses: CoursesSelect<false> | CoursesSelect<true>;
+    notes: NotesSelect<false> | NotesSelect<true>;
+    books: BooksSelect<false> | BooksSelect<true>;
+    tracks: TracksSelect<false> | TracksSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -590,6 +611,402 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * School/university courses and online courses. Academic ones are grouped by academic year and term on /learning/academics. Write about each class in Learning notes.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courses".
+ */
+export interface Course {
+  id: number;
+  title: string;
+  code?: string | null;
+  kind: 'academic' | 'online' | 'certification' | 'workshop' | 'other';
+  status: 'in-progress' | 'planned' | 'completed' | 'paused' | 'dropped';
+  institution?: string | null;
+  instructor?: string | null;
+  /**
+   * Academics groups courses by this.
+   */
+  academicYear?: string | null;
+  term?: string | null;
+  credits?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  /**
+   * What the course is about, in a sentence or two.
+   */
+  summary?: string | null;
+  coverImage?: (number | null) | Media;
+  /**
+   * Topics, weeks or modules. Tick them off as you cover them; progress is worked out from these.
+   */
+  modules?:
+    | {
+        title: string;
+        week?: string | null;
+        done?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Course page, slides, recordings, certificate, anything useful.
+   */
+  links?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Your overview of the course: what it covered, what clicked, what you would tell someone taking it next.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  grade?: string | null;
+  showGrade?: boolean | null;
+  notes?: {
+    docs?: (number | Note)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  books?: {
+    docs?: (number | Book)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+    noindex?: boolean | null;
+  };
+  /**
+   * The URL. Leave empty to generate it automatically.
+   */
+  slug?: string | null;
+  /**
+   * Pick a future date to schedule — it appears on the site when that time arrives.
+   */
+  publishedAt?: string | null;
+  /**
+   * Unlisted pages are hidden from lists, feeds, search and the sitemap.
+   */
+  visibility: 'public' | 'unlisted' | 'private';
+  track?: (number | null) | Track;
+  tags?: (number | Tag)[] | null;
+  readingTime?: number | null;
+  wordCount?: number | null;
+  searchText?: string | null;
+  autoExcerpt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Your learning journal: lecture notes, study sessions, things you learned today. Link a note to a course, a book, a learning track or a project and it shows up there too.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notes".
+ */
+export interface Note {
+  id: number;
+  title: string;
+  type: 'study' | 'lecture' | 'til' | 'summary' | 'assignment' | 'exam' | 'reflection';
+  course?: (number | null) | Course;
+  track?: (number | null) | Track;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * The few things worth remembering. Shown as a summary box.
+   */
+  takeaways?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What you still don’t understand. Come back and tick them off.
+   */
+  questions?:
+    | {
+        text: string;
+        answered?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  week?: string | null;
+  studyMinutes?: number | null;
+  book?: (number | null) | Book;
+  project?: (number | null) | Project;
+  /**
+   * Slides, videos, articles or docs you used.
+   */
+  links?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  coverImage?: (number | null) | Media;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+    noindex?: boolean | null;
+  };
+  /**
+   * The URL. Leave empty to generate it automatically.
+   */
+  slug?: string | null;
+  /**
+   * Pick a future date to schedule — it appears on the site when that time arrives.
+   */
+  publishedAt?: string | null;
+  /**
+   * Unlisted pages are hidden from lists, feeds, search and the sitemap.
+   */
+  visibility: 'public' | 'unlisted' | 'private';
+  tags?: (number | Tag)[] | null;
+  readingTime?: number | null;
+  wordCount?: number | null;
+  searchText?: string | null;
+  autoExcerpt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Skills and subjects you are learning: a language, an instrument, a framework. Each has goals and resources, and collects the notes, courses and books linked to it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tracks".
+ */
+export interface Track {
+  id: number;
+  title: string;
+  emoji?: string | null;
+  status: 'learning' | 'exploring' | 'practising' | 'comfortable' | 'paused';
+  startedAt?: string | null;
+  /**
+   * Why you are learning this. Shown on cards.
+   */
+  summary?: string | null;
+  /**
+   * Milestones. Tick them off; progress is worked out from these.
+   */
+  goals?:
+    | {
+        text: string;
+        done?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What you are learning from.
+   */
+  resources?:
+    | {
+        label: string;
+        url?: string | null;
+        kind?: ('course' | 'book' | 'video' | 'article' | 'docs' | 'podcast' | 'tool' | 'other') | null;
+        done?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Roadmap, progress updates, anything else.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  notes?: {
+    docs?: (number | Note)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  courses?: {
+    docs?: (number | Course)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  books?: {
+    docs?: (number | Book)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+    noindex?: boolean | null;
+  };
+  /**
+   * The URL. Leave empty to generate it automatically.
+   */
+  slug?: string | null;
+  /**
+   * Pick a future date to schedule — it appears on the site when that time arrives.
+   */
+  publishedAt?: string | null;
+  /**
+   * Unlisted pages are hidden from lists, feeds, search and the sitemap.
+   */
+  visibility: 'public' | 'unlisted' | 'private';
+  /**
+   * Lower numbers show first.
+   */
+  sortOrder?: number | null;
+  tags?: (number | Tag)[] | null;
+  readingTime?: number | null;
+  wordCount?: number | null;
+  searchText?: string | null;
+  autoExcerpt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Your bookshelf: what you are reading, finished, or want to read, with reviews and highlights.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books".
+ */
+export interface Book {
+  id: number;
+  title: string;
+  author?: string | null;
+  status: 'reading' | 'finished' | 'want' | 'abandoned';
+  rating?: ('1' | '2' | '3' | '4' | '5') | null;
+  format?: ('print' | 'ebook' | 'audiobook') | null;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  pages?: number | null;
+  /**
+   * One or two lines, shown on the shelf.
+   */
+  summary?: string | null;
+  coverImage?: (number | null) | Media;
+  /**
+   * Where to find it: publisher, library, Open Library…
+   */
+  link?: string | null;
+  course?: (number | null) | Course;
+  track?: (number | null) | Track;
+  /**
+   * Your review or reading notes.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Passages worth keeping.
+   */
+  highlights?:
+    | {
+        quote: string;
+        location?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  notes?: {
+    docs?: (number | Note)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+    noindex?: boolean | null;
+  };
+  /**
+   * The URL. Leave empty to generate it automatically.
+   */
+  slug?: string | null;
+  /**
+   * Pick a future date to schedule — it appears on the site when that time arrives.
+   */
+  publishedAt?: string | null;
+  /**
+   * Unlisted pages are hidden from lists, feeds, search and the sitemap.
+   */
+  visibility: 'public' | 'unlisted' | 'private';
+  favourite?: boolean | null;
+  tags?: (number | Tag)[] | null;
+  readingTime?: number | null;
+  wordCount?: number | null;
+  searchText?: string | null;
+  autoExcerpt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Build any page from sections — Home (slug “home”), About, Now, Uses, Contact, or anything new. A page with slug “x” lives at /x.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -960,6 +1377,22 @@ export interface PayloadLockedDocument {
         value: number | Project;
       } | null)
     | ({
+        relationTo: 'courses';
+        value: number | Course;
+      } | null)
+    | ({
+        relationTo: 'notes';
+        value: number | Note;
+      } | null)
+    | ({
+        relationTo: 'books';
+        value: number | Book;
+      } | null)
+    | ({
+        relationTo: 'tracks';
+        value: number | Track;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -1164,6 +1597,219 @@ export interface ProjectsSelect<T extends boolean = true> {
   publishedAt?: T;
   visibility?: T;
   featured?: T;
+  sortOrder?: T;
+  tags?: T;
+  readingTime?: T;
+  wordCount?: T;
+  searchText?: T;
+  autoExcerpt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courses_select".
+ */
+export interface CoursesSelect<T extends boolean = true> {
+  title?: T;
+  code?: T;
+  kind?: T;
+  status?: T;
+  institution?: T;
+  instructor?: T;
+  academicYear?: T;
+  term?: T;
+  credits?: T;
+  startDate?: T;
+  endDate?: T;
+  summary?: T;
+  coverImage?: T;
+  modules?:
+    | T
+    | {
+        title?: T;
+        week?: T;
+        done?: T;
+        id?: T;
+      };
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  content?: T;
+  grade?: T;
+  showGrade?: T;
+  notes?: T;
+  books?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+        noindex?: T;
+      };
+  slug?: T;
+  publishedAt?: T;
+  visibility?: T;
+  track?: T;
+  tags?: T;
+  readingTime?: T;
+  wordCount?: T;
+  searchText?: T;
+  autoExcerpt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notes_select".
+ */
+export interface NotesSelect<T extends boolean = true> {
+  title?: T;
+  type?: T;
+  course?: T;
+  track?: T;
+  content?: T;
+  takeaways?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  questions?:
+    | T
+    | {
+        text?: T;
+        answered?: T;
+        id?: T;
+      };
+  week?: T;
+  studyMinutes?: T;
+  book?: T;
+  project?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  coverImage?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+        noindex?: T;
+      };
+  slug?: T;
+  publishedAt?: T;
+  visibility?: T;
+  tags?: T;
+  readingTime?: T;
+  wordCount?: T;
+  searchText?: T;
+  autoExcerpt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books_select".
+ */
+export interface BooksSelect<T extends boolean = true> {
+  title?: T;
+  author?: T;
+  status?: T;
+  rating?: T;
+  format?: T;
+  startedAt?: T;
+  finishedAt?: T;
+  pages?: T;
+  summary?: T;
+  coverImage?: T;
+  link?: T;
+  course?: T;
+  track?: T;
+  content?: T;
+  highlights?:
+    | T
+    | {
+        quote?: T;
+        location?: T;
+        id?: T;
+      };
+  notes?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+        noindex?: T;
+      };
+  slug?: T;
+  publishedAt?: T;
+  visibility?: T;
+  favourite?: T;
+  tags?: T;
+  readingTime?: T;
+  wordCount?: T;
+  searchText?: T;
+  autoExcerpt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tracks_select".
+ */
+export interface TracksSelect<T extends boolean = true> {
+  title?: T;
+  emoji?: T;
+  status?: T;
+  startedAt?: T;
+  summary?: T;
+  goals?:
+    | T
+    | {
+        text?: T;
+        done?: T;
+        id?: T;
+      };
+  resources?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        kind?: T;
+        done?: T;
+        id?: T;
+      };
+  content?: T;
+  notes?: T;
+  courses?: T;
+  books?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+        noindex?: T;
+      };
+  slug?: T;
+  publishedAt?: T;
+  visibility?: T;
   sortOrder?: T;
   tags?: T;
   readingTime?: T;

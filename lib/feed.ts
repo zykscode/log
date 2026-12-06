@@ -6,6 +6,7 @@ import {
   LinkHTMLConverter,
 } from '@payloadcms/richtext-lexical/html';
 
+import { noteTypeOf } from './constants';
 import { getPayloadClient } from './payload';
 import { getSettings } from './queries';
 import { absoluteUrl, docPath, siteUrl } from './urls';
@@ -87,7 +88,7 @@ function toHTML(data: unknown): string {
   }
 }
 
-type Source = 'posts' | 'journal' | 'all';
+type Source = 'posts' | 'journal' | 'learning' | 'all';
 
 export async function buildRss(
   source: Source,
@@ -104,12 +105,14 @@ export async function buildRss(
     ],
   } as const;
 
-  const collections: ('posts' | 'journal' | 'projects')[] =
+  const collections: ('posts' | 'journal' | 'projects' | 'notes')[] =
     source === 'posts'
       ? ['posts']
       : source === 'journal'
         ? ['journal']
-        : ['posts', 'journal', 'projects'];
+        : source === 'learning'
+          ? ['notes']
+          : ['posts', 'journal', 'projects', 'notes'];
   const lists = await Promise.all(
     collections.map((collection) =>
       payload
@@ -130,7 +133,13 @@ export async function buildRss(
     )
     .slice(0, 40);
 
-  const title = `${settings.siteName || 'Zykson'}${source === 'posts' ? ' — Blog' : source === 'journal' ? ' — Journal & diary' : ''}`;
+  const suffix = {
+    posts: ' — Blog',
+    journal: ' — Journal & diary',
+    learning: ' — Learning notes',
+    all: '',
+  }[source];
+  const title = `${settings.siteName || 'Zykson'}${suffix}`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
 <channel>
@@ -151,7 +160,9 @@ ${items
           : 'Journal'
         : collection === 'projects'
           ? 'Work'
-          : doc.category?.title;
+          : collection === 'notes'
+            ? `Learning · ${noteTypeOf(doc.type)?.label ?? 'Note'}`
+            : doc.category?.title;
     return `<item>
 <title>${esc(doc.title || '')}</title>
 <link>${link}</link>

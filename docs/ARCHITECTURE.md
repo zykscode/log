@@ -50,6 +50,18 @@ components/          site chrome, cards, rich-text renderer, page-builder sectio
 - **Feeds/SEO**: RSS with full HTML content, sitemap, robots, canonical URLs, JSON-LD,
   generated Open Graph images (`/next/og`) when a page has no image.
 
+- **Learning section**: four collections in the admin's *Learn* group: `courses`,
+  `notes` (the learning journal), `books` and `tracks` (things I'm learning). Notes,
+  books and courses point at each other through relationship fields; `join` fields show
+  the reverse lists in the admin (a course's notes and textbooks). Reads live in
+  `lib/learning.ts` with the same visibility rules as `lib/queries.ts`. Because the Local
+  API runs with full access, every frontend query passes `joins: false`, and linked docs
+  are filtered with `shown()` so a public note never reveals a private course. A
+  course's grade has field-level read access (hidden from the public API unless
+  *Show grade publicly*), and `lib/learning.ts` strips it the same way for pages.
+  Routes: `app/(frontend)/learning`; cards in `components/learning`. Notes are part of
+  search, tags, the archive, the sitemap, `/feed.xml` and `/learning/feed.xml`.
+
 - **Writing check**: a Lexical editor feature (`payload/editor/writing-check`) renders a
   panel under the editor; it posts plain text to `/api/writing-check`
   (`payload/endpoints/writingCheck.ts`, logged-in authors only), which proxies to
@@ -93,5 +105,5 @@ Only a domain name costs money (optional).
 - Then `pnpm generate:types` and `pnpm migrate:create <name>`.
 
 Possible next steps: newsletter (Buttondown/Resend free tiers), view counts, photo
-collection with EXIF, bookshelf, multilingual (Payload localization), email notifications
+collection with EXIF, a “learning” page-builder section for the home page, multilingual (Payload localization), email notifications
 for contact messages.

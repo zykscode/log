@@ -25,7 +25,14 @@ const action: React.CSSProperties = {
 
 async function count(
   payload: Payload,
-  collection: 'posts' | 'journal' | 'projects' | 'messages',
+  collection:
+    | 'posts'
+    | 'journal'
+    | 'projects'
+    | 'messages'
+    | 'notes'
+    | 'courses'
+    | 'books',
   where = {},
 ) {
   try {
@@ -42,13 +49,34 @@ async function count(
 
 /** Welcome panel at the top of the admin dashboard. */
 export async function Dashboard({ payload }: Props) {
-  const [posts, drafts, entries, diary, projects, unread] = await Promise.all([
+  const year = new Date().getFullYear();
+  const [
+    posts,
+    drafts,
+    entries,
+    diary,
+    projects,
+    unread,
+    notes,
+    courses,
+    books,
+  ] = await Promise.all([
     count(payload, 'posts', { _status: { equals: 'published' } }),
     count(payload, 'posts', { _status: { equals: 'draft' } }),
     count(payload, 'journal', { type: { equals: 'journal' } }),
     count(payload, 'journal', { type: { equals: 'diary' } }),
     count(payload, 'projects'),
     count(payload, 'messages', { status: { equals: 'new' } }),
+    count(payload, 'notes', {
+      publishedAt: { greater_than_equal: `${year}-01-01T00:00:00.000Z` },
+    }),
+    count(payload, 'courses', { status: { equals: 'in-progress' } }),
+    count(payload, 'books', {
+      and: [
+        { status: { equals: 'finished' } },
+        { finishedAt: { greater_than_equal: `${year}-01-01T00:00:00.000Z` } },
+      ],
+    }),
   ]);
 
   const stats = [
@@ -57,6 +85,9 @@ export async function Dashboard({ payload }: Props) {
     ['Journal entries', entries],
     ['Diary entries', diary],
     ['Projects', projects],
+    [`Learning notes in ${year}`, notes],
+    ['Courses in progress', courses],
+    [`Books read in ${year}`, books],
     ['Unread messages', unread],
   ] as const;
 
@@ -85,6 +116,15 @@ export async function Dashboard({ payload }: Props) {
         </a>
         <a style={action} href="/admin/collections/journal/create">
           📓 New journal / diary entry
+        </a>
+        <a style={action} href="/admin/collections/notes/create">
+          🗒️ New learning note
+        </a>
+        <a style={action} href="/admin/collections/courses/create">
+          🎓 New course
+        </a>
+        <a style={action} href="/admin/collections/books/create">
+          📖 Add a book
         </a>
         <a style={action} href="/admin/collections/projects/create">
           🧰 New project

@@ -26,7 +26,46 @@ Everything is edited at **`/admin`** (works on phone, tablet and desktop).
 | **Blog posts** | Essays, long notes | Subtitle, cover, category, tags, series + part, featured ⭐, table of contents, comments, large type, canonical URL, SEO tab |
 | **Journal & diary** | Short dated entries | Type (journal/diary), mood, weather, location, listening/reading/watching, “good things” list, cover |
 | **Portfolio** | Projects, case studies | Role, client, year, status, disciplines, tools, links, results (big numbers), testimonial, gallery, related posts |
+| **Learn → Courses** | School classes, online courses, certifications | Code, kind, status, school, lecturer, academic year + term, credits, dates, syllabus checklist, links, reflection, grade |
+| **Learn → Learning notes** | What you learned: after a lecture, a study session, a chapter | Type, course / track / book / project, key takeaways, open questions, time spent, week, resources |
+| **Learn → Books** | Your bookshelf | Author, status, rating, format, dates, pages, your take, review, highlights, textbook for a course |
+| **Learn → Things I'm learning** | Skills you teach yourself (a language, an instrument, a framework) | Emoji, status, goals checklist, resources, roadmap |
 | **Pages** | About, Now, Uses, Contact, Home, anything | Hero style + any mix of sections (below) |
+
+## The learning section (`/learning`)
+
+Everything in the admin's **Learn** group feeds one hub at `/learning`, with tabs for
+**Academics**, **Courses**, **Notes** and **Books**.
+
+**Starting a school year**
+
+1. Add each class under **Courses** with *Kind: Academic*, the same **Academic year**
+   (e.g. `2026/2027`) and a **Term** (`First semester`). `/learning/academics` groups
+   them by year, then term, and totals the credits.
+2. Paste the outline into **Syllabus**, one topic per row. Tick *Covered* as you go; the
+   progress bar fills by itself.
+3. Set *Status* to **Completed** at the end and, if you like, add a **Grade**. Grades
+   stay private unless you tick **Show grade publicly**.
+
+**After every class or study session**, create a **Learning note**: pick the type
+(lecture notes, study session, today I learned, summary, assignment, exam prep,
+reflection), choose the **Course**, write what you learned, and add **Key takeaways**
+(shown as a summary box), **Open questions** (tick them once answered) and **Time spent**.
+The note then appears on the course page, the academics study journal, the notes feed
+and the study calendar. Notes also link to a **Book**, a **Learning track** or a
+**Project** (Details tab).
+
+**Books**: set *Read for a course* to list a textbook on its course page. Finished
+books are grouped by the year you finished them.
+
+**Projects I'm on**: the hub lists your Portfolio projects whose status is *Ongoing*.
+
+**Things I'm learning**: one entry per skill, with goals to tick off and resources.
+Link courses, books and notes to it and they gather on its page.
+
+Everything here has the same drafts, autosave, visibility (public / unlisted / private),
+SEO tab and Live Preview as the rest of the site. Notes are public by default; make one
+*Private* to keep it to yourself.
 
 ## The editor
 

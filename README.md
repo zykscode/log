@@ -1,4 +1,4 @@
-# Zykson — blog, journal, diary, archive & portfolio
+# Zykson — blog, journal, diary, learning log, archive & portfolio
 
 A personal site with its own CMS built in. Write at **`/admin`**, publish to the site.
 
@@ -37,11 +37,17 @@ SEED_RESET=1 pnpm seed           # wipe content and reseed (careful)
 | `/blog`, `/blog/[slug]` | Long-form posts, categories, series, related posts, comments | Blog posts |
 | `/journal`, `/diary` | Dated entries with mood, weather, place; calendar heatmap; “on this day” | Journal & diary |
 | `/work`, `/work/[slug]` | Portfolio & case studies | Portfolio |
+| `/learning` | Learning hub: this year in numbers, study calendar, what I'm learning, academics, courses, reading, projects I'm on, latest notes | automatic |
+| `/learning/academics` | School/university courses by academic year → term, plus the study journal | Courses (kind *Academic*) |
+| `/learning/courses`, `/learning/courses/[slug]` | Every course: syllabus progress, reflection, grade (private unless shown), textbooks, notes | Courses |
+| `/learning/notes`, `/learning/notes/[slug]` | The learning journal: lecture notes, study sessions, TIL, summaries | Learning notes |
+| `/learning/books`, `/learning/books/[slug]` | Bookshelf with ratings, reviews, highlights | Books |
+| `/learning/tracks/[slug]` | A skill you're learning: goals, resources, linked notes/courses/books | Things I'm learning |
 | `/archive` | Everything by year → month, filterable | automatic |
 | `/tags`, `/tags/[slug]`, `/series/[slug]` | Topics & series | Tags, Series |
 | `/search` + ⌘K anywhere | Full-text search | automatic |
 | `/about`, `/now`, `/uses`, `/contact`, … | Any page you create | Pages |
-| `/feed.xml`, `/blog/feed.xml`, `/journal/feed.xml` | RSS (full text) | automatic |
+| `/feed.xml`, `/blog/feed.xml`, `/journal/feed.xml`, `/learning/feed.xml` | RSS (full text) | automatic |
 | `/sitemap.xml`, `/robots.txt`, share images | SEO | automatic |
 
 **Visibility** on every post/entry/project: *Public*, *Unlisted* (link only — hidden from

@@ -91,6 +91,75 @@ export const CALLOUT_TYPES = [
   { value: 'quote', label: 'Aside', emoji: '💬' },
 ] as const;
 
+/* ------------------------------------------------------------------ */
+/* Learning                                                            */
+/* ------------------------------------------------------------------ */
+
+export const COURSE_KINDS = [
+  { value: 'academic', label: 'Academic', emoji: '🎓' },
+  { value: 'online', label: 'Online course', emoji: '💻' },
+  { value: 'certification', label: 'Certification', emoji: '📜' },
+  { value: 'workshop', label: 'Workshop / bootcamp', emoji: '🛠️' },
+  { value: 'other', label: 'Other', emoji: '📘' },
+] as const;
+
+export const COURSE_STATUS = [
+  { value: 'in-progress', label: 'In progress' },
+  { value: 'planned', label: 'Planned' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'paused', label: 'Paused' },
+  { value: 'dropped', label: 'Dropped' },
+] as const;
+
+export const NOTE_TYPES = [
+  { value: 'study', label: 'Study session', emoji: '📚' },
+  { value: 'lecture', label: 'Lecture notes', emoji: '📝' },
+  { value: 'til', label: 'Today I learned', emoji: '💡' },
+  { value: 'summary', label: 'Summary / cheat sheet', emoji: '🗂️' },
+  { value: 'assignment', label: 'Assignment / lab', emoji: '✏️' },
+  { value: 'exam', label: 'Exam prep', emoji: '🎯' },
+  { value: 'reflection', label: 'Reflection', emoji: '🪞' },
+] as const;
+
+export const BOOK_STATUS = [
+  { value: 'reading', label: 'Reading' },
+  { value: 'finished', label: 'Finished' },
+  { value: 'want', label: 'Want to read' },
+  { value: 'abandoned', label: 'Did not finish' },
+] as const;
+
+export const BOOK_FORMATS = [
+  { value: 'print', label: 'Print' },
+  { value: 'ebook', label: 'E-book' },
+  { value: 'audiobook', label: 'Audiobook' },
+] as const;
+
+export const TRACK_STATUS = [
+  { value: 'learning', label: 'Learning' },
+  { value: 'exploring', label: 'Exploring' },
+  { value: 'practising', label: 'Practising' },
+  { value: 'comfortable', label: 'Comfortable' },
+  { value: 'paused', label: 'Paused' },
+] as const;
+
+export const RESOURCE_KINDS = [
+  { value: 'course', label: 'Course' },
+  { value: 'book', label: 'Book' },
+  { value: 'video', label: 'Video' },
+  { value: 'article', label: 'Article' },
+  { value: 'docs', label: 'Docs' },
+  { value: 'podcast', label: 'Podcast' },
+  { value: 'tool', label: 'Tool' },
+  { value: 'other', label: 'Other' },
+] as const;
+
+export function noteTypeOf(value?: string | null) {
+  return NOTE_TYPES.find((t) => t.value === value);
+}
+export function courseKindOf(value?: string | null) {
+  return COURSE_KINDS.find((k) => k.value === value);
+}
+
 export function moodOf(value?: string | null) {
   return MOODS.find((m) => m.value === value);
 }

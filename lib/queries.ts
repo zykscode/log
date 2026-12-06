@@ -6,6 +6,7 @@ import { cache } from 'react';
 import type {
   Category,
   Journal,
+  Note,
   Page,
   Post,
   Project,
@@ -19,16 +20,19 @@ import { getPayloadClient } from './payload';
 import type { Viewer } from './viewer';
 
 export type ContentCollection = 'posts' | 'journal' | 'projects';
+/** Everything search can return (content + the learning section). */
+export type SearchCollection =
+  ContentCollection | 'notes' | 'courses' | 'books' | 'tracks';
 export type EntryType = 'journal' | 'diary';
 
-const LIST_SELECT = { content: false, searchText: false } as const;
+export const LIST_SELECT = { content: false, searchText: false } as const;
 
 /**
  * Visibility rules. Authors (in author mode) see everything incl. drafts.
  * Visitors see published docs whose date has arrived; "listed" views (lists,
  * feeds, search, sitemap) additionally hide unlisted docs.
  */
-function visible(viewer: Viewer, mode: 'listed' | 'direct'): Where[] {
+export function visible(viewer: Viewer, mode: 'listed' | 'direct'): Where[] {
   if (viewer.isAuthor) return [];
   return [
     { _status: { equals: 'published' } },
@@ -39,7 +43,9 @@ function visible(viewer: Viewer, mode: 'listed' | 'direct'): Where[] {
   ];
 }
 
-const and = (...parts: (Where | Where[] | undefined | false)[]): Where => ({
+export const and = (
+  ...parts: (Where | Where[] | undefined | false)[]
+): Where => ({
   and: parts.flat().filter(Boolean) as Where[],
 });
 
@@ -109,9 +115,14 @@ export const getPost = cache(
   },
 );
 
-async function neighbours<
+export async function neighbours<
   T extends { id: number | string; publishedAt?: string | null },
->(collection: ContentCollection, doc: T, viewer: Viewer, extra?: Where) {
+>(
+  collection: ContentCollection | 'notes',
+  doc: T,
+  viewer: Viewer,
+  extra?: Where,
+) {
   if (!doc.publishedAt) return { previous: null, next: null };
   const payload = await getPayloadClient();
   const base = (dir: 'less_than' | 'greater_than') =>
@@ -343,6 +354,7 @@ export async function getProjects(
   viewer: Viewer,
   q: {
     featured?: boolean;
+    status?: Project['status'];
     limit?: number;
     ids?: (number | string)[];
     exclude?: (number | string)[];
@@ -359,6 +371,7 @@ export async function getProjects(
     where: and(
       visible(viewer, q.ids ? 'direct' : 'listed'),
       q.featured ? { featured: { equals: true } } : undefined,
+      q.status ? { status: { equals: q.status } } : undefined,
       q.ids ? { id: { in: q.ids } } : undefined,
       q.exclude?.length ? { id: { not_in: q.exclude } } : undefined,
     ),
@@ -477,22 +490,23 @@ export async function getAllSeries(viewer: Viewer) {
   return withCounts.filter((s) => s.count > 0);
 }
 
-/** All tags with how many listed items use them (posts + journal + projects). */
+/** All tags with how many listed items use them (posts, journal, projects, notes, books). */
 export async function getTagCloud(
   viewer: Viewer,
 ): Promise<(Tag & { count: number })[]> {
   const payload = await getPayloadClient();
   const [tags, ...lists] = await Promise.all([
     payload.find({ collection: 'tags', pagination: false, sort: 'title' }),
-    ...(['posts', 'journal', 'projects'] as const).map((collection) =>
-      payload.find({
-        collection,
-        draft: viewer.isAuthor,
-        depth: 0,
-        pagination: false,
-        select: { tags: true },
-        where: and(visible(viewer, 'listed')),
-      }),
+    ...(['posts', 'journal', 'projects', 'notes', 'books'] as const).map(
+      (collection) =>
+        payload.find({
+          collection,
+          draft: viewer.isAuthor,
+          depth: 0,
+          pagination: false,
+          select: { tags: true },
+          where: and(visible(viewer, 'listed')),
+        }),
     ),
   ]);
   const counts = new Map<number | string, number>();
@@ -537,8 +551,16 @@ export async function getTaggedEverything(
 
 export type ArchiveItem = {
   id: number | string;
-  collection: ContentCollection;
-  kind: 'post' | 'journal' | 'diary' | 'project';
+  collection: SearchCollection;
+  kind:
+    | 'post'
+    | 'journal'
+    | 'diary'
+    | 'project'
+    | 'note'
+    | 'course'
+    | 'book'
+    | 'track';
   title: string;
   slug: string;
   publishedAt: string;
@@ -556,7 +578,7 @@ export async function getArchive(viewer: Viewer): Promise<ArchiveItem[]> {
     pagination: false as const,
     where: and(visible(viewer, 'listed')),
   };
-  const [posts, entries, projects] = await Promise.all([
+  const [posts, entries, projects, notes] = await Promise.all([
     payload.find({
       collection: 'posts',
       ...common,
@@ -599,6 +621,19 @@ export async function getArchive(viewer: Viewer): Promise<ArchiveItem[]> {
         visibility: true,
       },
     }),
+    payload.find({
+      collection: 'notes',
+      ...common,
+      depth: 0,
+      select: {
+        title: true,
+        slug: true,
+        publishedAt: true,
+        type: true,
+        _status: true,
+        visibility: true,
+      },
+    }),
   ]);
   const items: ArchiveItem[] = [
     ...(posts.docs as Post[]).map((p) => ({
@@ -637,6 +672,17 @@ export async function getArchive(viewer: Viewer): Promise<ArchiveItem[]> {
       isDraft: p._status === 'draft',
       isPrivate: p.visibility === 'private',
     })),
+    ...(notes.docs as Note[]).map((n) => ({
+      id: n.id,
+      collection: 'notes' as const,
+      kind: 'note' as const,
+      title: n.title,
+      slug: n.slug ?? '',
+      publishedAt: n.publishedAt ?? n.createdAt,
+      meta: n.type,
+      isDraft: n._status === 'draft',
+      isPrivate: n.visibility === 'private',
+    })),
   ];
   return items.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
@@ -661,29 +707,37 @@ export async function searchContent(
       or: [{ title: { like: w } }, { searchText: { like: w } }],
     })),
   };
-  const run = (collection: ContentCollection) =>
-    payload.find({
-      collection,
-      draft: viewer.isAuthor,
-      depth: 0,
-      limit: 40,
-      sort: '-publishedAt',
-      select: {
-        title: true,
-        slug: true,
-        publishedAt: true,
-        searchText: true,
-        type: true,
-        _status: true,
-        visibility: true,
-      } as never,
-      where: and(visible(viewer, 'listed'), match),
-    });
-  const [posts, entries, projects] = await Promise.all([
-    run('posts'),
-    run('journal'),
-    run('projects'),
-  ]);
+  const collections: SearchCollection[] = [
+    'posts',
+    'journal',
+    'projects',
+    'notes',
+    'courses',
+    'books',
+    'tracks',
+  ];
+  const run = (collection: SearchCollection) =>
+    payload
+      .find({
+        collection,
+        draft: viewer.isAuthor,
+        depth: 0,
+        limit: 40,
+        sort: '-publishedAt',
+        select: {
+          title: true,
+          slug: true,
+          publishedAt: true,
+          searchText: true,
+          _status: true,
+          visibility: true,
+          ...(collection === 'journal' || collection === 'notes'
+            ? { type: true }
+            : {}),
+        } as never,
+        where: and(visible(viewer, 'listed'), match),
+      })
+      .then((res) => res.docs.map((d) => toResult(collection, d as never)));
 
   const snippetOf = (text: string) => {
     const lower = text.toLowerCase();
@@ -696,8 +750,17 @@ export async function searchContent(
     return `${start > 0 ? '…' : ''}${slice}${start + 200 < text.length ? '…' : ''}`;
   };
 
+  const KINDS: Record<SearchCollection, SearchResult['kind']> = {
+    posts: 'post',
+    journal: 'journal',
+    projects: 'project',
+    notes: 'note',
+    courses: 'course',
+    books: 'book',
+    tracks: 'track',
+  };
   const toResult = (
-    collection: ContentCollection,
+    collection: SearchCollection,
     d: Record<string, unknown>,
   ): SearchResult => {
     const title = String(d.title ?? '');
@@ -706,13 +769,9 @@ export async function searchContent(
       title.toLowerCase().includes(w),
     ).length;
     const kind =
-      collection === 'posts'
-        ? 'post'
-        : collection === 'projects'
-          ? 'project'
-          : d.type === 'diary'
-            ? 'diary'
-            : 'journal';
+      collection === 'journal' && d.type === 'diary'
+        ? 'diary'
+        : KINDS[collection];
     return {
       id: d.id as number,
       collection,
@@ -727,11 +786,8 @@ export async function searchContent(
     };
   };
 
-  return [
-    ...posts.docs.map((d) => toResult('posts', d as never)),
-    ...entries.docs.map((d) => toResult('journal', d as never)),
-    ...projects.docs.map((d) => toResult('projects', d as never)),
-  ]
+  return (await Promise.all(collections.map(run)))
+    .flat()
     .sort(
       (a, b) => b.score - a.score || b.publishedAt.localeCompare(a.publishedAt),
     )
@@ -797,7 +853,15 @@ export type PublicSlug = {
 };
 
 export async function getPublicSlugs(
-  collection: 'posts' | 'journal' | 'projects' | 'pages',
+  collection:
+    | 'posts'
+    | 'journal'
+    | 'projects'
+    | 'pages'
+    | 'courses'
+    | 'notes'
+    | 'books'
+    | 'tracks',
   extra?: Where,
 ): Promise<PublicSlug[]> {
   const payload = await getPayloadClient();
@@ -816,9 +880,10 @@ export async function getPublicSlugs(
     select: {
       slug: true,
       updatedAt: true,
-      ...(collection === 'pages'
+      ...(collection === 'pages' ? {} : { publishedAt: true }),
+      ...(collection === 'pages' || collection === 'tracks'
         ? {}
-        : { publishedAt: true, coverImage: true }),
+        : { coverImage: true }),
       ...(collection === 'journal' ? { type: true } : {}),
     } as never,
     where,

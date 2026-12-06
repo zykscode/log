@@ -87,7 +87,15 @@ export const computeContentStats: CollectionBeforeChangeHook = ({
   const content = data?.content ?? originalDoc?.content;
   const text = lexicalToPlainText(content);
   const words = countWords(text);
-  const extra = [data?.title, data?.subtitle, data?.excerpt, data?.summary]
+  const extra = [
+    data?.title,
+    data?.subtitle,
+    data?.excerpt,
+    data?.summary,
+    data?.author,
+    data?.code,
+    data?.institution,
+  ]
     .filter((v): v is string => typeof v === 'string' && v.length > 0)
     .join('\n');
   return {

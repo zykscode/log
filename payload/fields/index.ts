@@ -156,6 +156,35 @@ export const contentStatsFields: Field[] = [
   },
 ];
 
+/** A list of labelled links (course page, slides, docs…). */
+export function linksField(description?: string): Field {
+  return {
+    name: 'links',
+    type: 'array',
+    labels: { singular: 'Link', plural: 'Links' },
+    admin: { description, initCollapsed: true },
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'label',
+            type: 'text',
+            required: true,
+            admin: { width: '35%' },
+          },
+          {
+            name: 'url',
+            type: 'text',
+            required: true,
+            admin: { width: '65%', placeholder: 'https://' },
+          },
+        ],
+      },
+    ],
+  };
+}
+
 export const tagsField: Field = {
   name: 'tags',
   type: 'relationship',

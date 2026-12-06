@@ -1,9 +1,12 @@
 import 'server-only';
 
 import type {
+  Book,
   Category,
+  Course,
   Journal,
   Media,
+  Note,
   Page,
   Post,
   Project,
@@ -112,7 +115,7 @@ export function breadcrumbsLd(items: { name: string; path: string }[]): LD {
 
 function article(
   type: 'BlogPosting' | 'Article',
-  doc: Post | Journal,
+  doc: Post | Journal | Note,
   path: string,
   s: Setting,
   extra: LD = {},
@@ -166,6 +169,68 @@ export function entryLd(entry: Journal, s: Setting): LD {
       ? { '@type': 'Place', name: entry.location }
       : undefined,
   });
+}
+
+export function noteLd(note: Note, s: Setting): LD {
+  const course =
+    note.course && typeof note.course === 'object' ? note.course : null;
+  return article('Article', note, docPath('notes', note), s, {
+    articleSection: 'Learning',
+    about: course ? { '@type': 'Course', name: course.title } : undefined,
+  });
+}
+
+export function courseLd(c: Course, s: Setting): LD {
+  const path = docPath('courses', c);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    '@id': `${absoluteUrl(path)}#course`,
+    name: c.title,
+    url: absoluteUrl(path),
+    description: c.summary || fallbackExcerpt(c as never) || undefined,
+    courseCode: c.code || undefined,
+    provider: c.institution
+      ? { '@type': 'Organization', name: c.institution }
+      : undefined,
+    image: img(c.coverImage as Media),
+    numberOfCredits: c.credits || undefined,
+    syllabusSections: c.modules?.length
+      ? c.modules.map((m) => ({ '@type': 'Syllabus', name: m.title }))
+      : undefined,
+    keywords: tagNames(c.tags).join(', ') || undefined,
+    inLanguage: s.language || 'en-GB',
+  };
+}
+
+export function bookLd(b: Book, s: Setting): LD {
+  const path = docPath('books', b);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Book',
+    '@id': `${absoluteUrl(path)}#book`,
+    name: b.title,
+    url: absoluteUrl(path),
+    author: b.author ? { '@type': 'Person', name: b.author } : undefined,
+    image: img(b.coverImage as Media),
+    numberOfPages: b.pages || undefined,
+    sameAs: b.link && /^https?:\/\//.test(b.link) ? b.link : undefined,
+    review: b.rating
+      ? {
+          '@type': 'Review',
+          author: { '@id': personId() },
+          reviewRating: {
+            '@type': 'Rating',
+            ratingValue: Number(b.rating),
+            bestRating: 5,
+            worstRating: 1,
+          },
+          reviewBody: b.summary || undefined,
+          datePublished: b.finishedAt || b.publishedAt || undefined,
+        }
+      : undefined,
+    inLanguage: s.language || 'en-GB',
+  };
 }
 
 export function projectLd(p: Project, s: Setting): LD {

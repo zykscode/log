@@ -11,13 +11,17 @@ import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 
 import { docPath } from './lib/urls';
+import { Books } from './payload/collections/Books';
+import { Courses } from './payload/collections/Courses';
 import { Journal } from './payload/collections/Journal';
 import { Media } from './payload/collections/Media';
 import { Messages } from './payload/collections/Messages';
+import { Notes } from './payload/collections/Notes';
 import { Pages } from './payload/collections/Pages';
 import { Posts } from './payload/collections/Posts';
 import { Projects } from './payload/collections/Projects';
 import { Categories, Series, Tags } from './payload/collections/Taxonomies';
+import { Tracks } from './payload/collections/Tracks';
 import { Users } from './payload/collections/Users';
 import { richEditor } from './payload/editor/full';
 import { writingCheckEndpoint } from './payload/endpoints/writingCheck';
@@ -170,6 +174,10 @@ export default buildConfig({
     Posts,
     Journal,
     Projects,
+    Courses,
+    Notes,
+    Books,
+    Tracks,
     Pages,
     Categories,
     Tags,

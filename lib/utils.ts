@@ -68,6 +68,15 @@ export function toRoman(num: number): string {
   return out;
 }
 
+/** 45 → "45 min", 90 → "1 h 30 min", 120 → "2 h". */
+export function formatMinutes(total?: number | null): string {
+  if (!total || total < 1) return '';
+  const h = Math.floor(total / 60);
+  const m = Math.round(total % 60);
+  if (!h) return `${m} min`;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
 export function plural(n: number, word: string, pluralWord = `${word}s`) {
   return `${n.toLocaleString('en-GB')} ${n === 1 ? word : pluralWord}`;
 }

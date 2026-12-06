@@ -36,6 +36,10 @@ const KIND: Record<string, string> = {
   journal: 'Journal',
   diary: 'Diary',
   project: 'Work',
+  note: 'Learning note',
+  course: 'Course',
+  book: 'Book',
+  track: 'Learning',
 };
 
 export default async function SearchPage({ searchParams }: Props) {

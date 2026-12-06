@@ -3,11 +3,14 @@ import { notFound } from 'next/navigation';
 import { EntryRow } from '@/components/content/EntryCards';
 import { PostList } from '@/components/content/PostCards';
 import { ProjectGrid } from '@/components/content/ProjectCard';
+import { BookShelf, NoteList } from '@/components/learning/Cards';
 import { ListingSeo } from '@/components/ui/ListingSeo';
 import { PageHeader, SectionHeading } from '@/components/ui/PageHeader';
 import { Container, EmptyState } from '@/components/ui/Primitives';
+import { getBooks, getNotes } from '@/lib/learning';
 import { buildMetadata } from '@/lib/metadata';
 import { getTag, getTagCloud, getTaggedEverything } from '@/lib/queries';
+import { docPath } from '@/lib/urls';
 import { plural } from '@/lib/utils';
 import { getViewer } from '@/lib/viewer';
 
@@ -35,11 +38,18 @@ export async function generateMetadata({ params }: Props) {
 export default async function TagPage({ params }: Props) {
   const tag = await getTag((await params).slug);
   if (!tag) notFound();
-  const { posts, entries, projects } = await getTaggedEverything(
-    await getViewer(),
-    tag.id,
-  );
-  const total = posts.length + entries.length + projects.length;
+  const viewer = await getViewer();
+  const [{ posts, entries, projects }, notes, books] = await Promise.all([
+    getTaggedEverything(viewer, tag.id),
+    getNotes(viewer, { tag: tag.id, limit: 100 }),
+    getBooks(viewer, { tag: tag.id }),
+  ]);
+  const total =
+    posts.length +
+    entries.length +
+    projects.length +
+    notes.docs.length +
+    books.length;
 
   return (
     <>
@@ -54,6 +64,11 @@ export default async function TagPage({ params }: Props) {
             path: `/${e.type === 'diary' ? 'diary' : 'journal'}/${e.slug}`,
           })),
           ...projects.map((p) => ({ name: p.title, path: `/work/${p.slug}` })),
+          ...notes.docs.map((n) => ({
+            name: n.title,
+            path: docPath('notes', n),
+          })),
+          ...books.map((b) => ({ name: b.title, path: docPath('books', b) })),
         ]}
         crumbs={[
           { name: 'Topics', path: '/tags' },
@@ -88,6 +103,18 @@ export default async function TagPage({ params }: Props) {
           <section>
             <SectionHeading title="Work" />
             <ProjectGrid projects={projects} />
+          </section>
+        )}
+        {notes.docs.length > 0 && (
+          <section>
+            <SectionHeading title="Learning notes" />
+            <NoteList notes={notes.docs} viewer={viewer} />
+          </section>
+        )}
+        {books.length > 0 && (
+          <section>
+            <SectionHeading title="Books" />
+            <BookShelf books={books} />
           </section>
         )}
       </Container>

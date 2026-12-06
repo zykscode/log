@@ -24,6 +24,10 @@ const KIND_LABEL: Record<string, string> = {
   journal: 'Journal',
   diary: 'Diary',
   project: 'Work',
+  note: 'Note',
+  course: 'Course',
+  book: 'Book',
+  track: 'Learning',
   page: 'Page',
   action: 'Go to',
 };
@@ -42,6 +46,9 @@ export function CommandPalette({ navItems }: { navItems: NavItem[] }) {
   const actions: (Hit & { run?: () => void })[] = useMemo(
     () => [
       ...navItems.map((n) => ({ title: n.label, url: n.url, kind: 'action' })),
+      ...(navItems.some((n) => n.url === '/learning')
+        ? []
+        : [{ title: 'Learning', url: '/learning', kind: 'action' }]),
       { title: 'All topics', url: '/tags', kind: 'action' },
       { title: 'Full search page', url: '/search', kind: 'action' },
       {
