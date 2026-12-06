@@ -57,7 +57,9 @@ export default async function SearchPage({ searchParams }: Props) {
             name="q"
             defaultValue={q}
             placeholder="What are you looking for?"
-            className="h-14 flex-1 rounded-full border border-line bg-transparent px-6 text-lg outline-none placeholder:text-faint focus:border-fg"
+            aria-label="Search the site"
+            enterKeyHint="search"
+            className="h-14 min-w-0 flex-1 rounded-full border border-line bg-transparent px-6 text-lg outline-none placeholder:text-faint focus:border-fg"
           />
           <button className="rounded-full bg-fg px-6 font-medium text-canvas hover:bg-accent hover:text-accent-fg">
             Search

@@ -78,6 +78,17 @@
   --selection: #5a1d0f;
 }
 
+/* Shown until Whyte Inktrap loads: Arial sized and spaced like it (same
+ * corrected metrics as lib/fonts.ts, divided by the 104.42% size-adjust). */
+@font-face {
+  font-family: 'Whyte Inktrap Fallback';
+  src: local('Arial'), local('ArialMT');
+  ascent-override: 77.76%;
+  descent-override: 18%;
+  line-gap-override: 0%;
+  size-adjust: 104.42%;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -131,8 +142,9 @@
   text-transform: uppercase;
   letter-spacing: -0.045em;
   line-height: 0.84;
-  /* glyphs rise above the tight line box — keep room for whatever sits above */
-  padding-top: 0.12em;
+  /* The line box is tighter than the letters: keep the space under a line
+   * (and between stacked lines) as designed. */
+  padding-bottom: 0.12em;
 }
 
 @utility eyebrow {
