@@ -134,7 +134,7 @@ export default async function PostPage({ params }: Props) {
         ]}
       />
 
-      <header className="mx-auto max-w-[90rem] px-5 pb-10 pt-10 md:px-10 md:pt-16">
+      <header className="mx-auto max-w-360 px-5 pb-10 pt-10 md:px-10 md:pt-16">
         <div className="eyebrow mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-muted">
           <Link href="/blog" className="hover:text-fg">
             ← Blog
@@ -187,7 +187,7 @@ export default async function PostPage({ params }: Props) {
       </header>
 
       {cover && (
-        <figure className="mx-auto mb-14 max-w-[90rem] px-5 md:px-10">
+        <figure className="mx-auto mb-14 max-w-360 px-5 md:px-10">
           <MediaImage
             media={cover}
             aspect="16/9"
@@ -208,7 +208,7 @@ export default async function PostPage({ params }: Props) {
 
       <div
         className={cn(
-          'mx-auto grid max-w-[90rem] gap-10 px-5 md:px-10',
+          'mx-auto grid max-w-360 gap-10 px-5 md:px-10',
           showToc
             ? 'xl:grid-cols-[minmax(0,1fr)_minmax(0,46rem)_minmax(0,1fr)]'
             : 'grid-cols-1',
@@ -221,9 +221,7 @@ export default async function PostPage({ params }: Props) {
             </div>
           </aside>
         )}
-        <div
-          className={cn('min-w-0', !showToc && 'mx-auto w-full max-w-[46rem]')}
-        >
+        <div className={cn('min-w-0', !showToc && 'mx-auto w-full max-w-184')}>
           {showToc && (
             <details className="mb-10 rounded-xl border border-line px-5 py-3 xl:hidden">
               <summary className="cursor-pointer text-sm font-medium">
@@ -291,7 +289,7 @@ export default async function PostPage({ params }: Props) {
       </div>
 
       {related.length > 0 && (
-        <section className="mx-auto mt-24 max-w-[90rem] px-5 pb-24 md:px-10">
+        <section className="mx-auto mt-24 max-w-360 px-5 pb-24 md:px-10">
           <SectionHeading title="Keep reading" href="/blog" />
           <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((p) => (

@@ -37,3 +37,12 @@ export const publishedPagesOrAuthor: Access = ({ req: { user } }) => {
   };
   return where;
 };
+
+/**
+ * For collections without drafts (the reading log): authors read everything,
+ * visitors read anything that isn't private.
+ */
+export const visibleOrAuthor: Access = ({ req: { user } }) => {
+  if (user) return true;
+  return { visibility: { not_equals: 'private' } };
+};

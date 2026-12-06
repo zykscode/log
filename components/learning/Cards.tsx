@@ -241,7 +241,7 @@ export function BookCover({
     <div
       aria-hidden
       className={cn(
-        'flex aspect-[2/3] flex-col justify-between overflow-hidden rounded-md',
+        'flex aspect-2/3 flex-col justify-between overflow-hidden rounded-md',
         size === 'lg' ? 'p-6' : 'p-3.5',
         COVER_TONES[hash(book.title) % COVER_TONES.length],
         shadow,

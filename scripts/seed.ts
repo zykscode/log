@@ -115,6 +115,7 @@ async function main() {
   if (process.env.SEED_RESET) {
     payload.logger.warn('SEED_RESET=1 → deleting existing content…');
     for (const collection of [
+      'sources',
       'notes',
       'books',
       'courses',
@@ -1094,10 +1095,10 @@ async function main() {
     studyMinutes: 90,
     publishedAt: daysAgo(76, 14),
     takeaways: [
-      { text: 'Big-O describes how cost grows with input size.' },
-      { text: 'Drop constants and lower-order terms.' },
-      { text: 'O(n log n) is the best a comparison sort can do.' },
-    ],
+      'Big-O describes how cost grows with input size.',
+      'Drop constants and lower-order terms.',
+      'O(n log n) is the best a comparison sort can do.',
+    ].join('\n'),
     questions: [
       {
         text: 'Why is quicksort fast in practice if its worst case is O(n²)?',
@@ -1131,7 +1132,7 @@ async function main() {
         caption: 'The defining equation',
       }),
     ),
-    takeaways: [{ text: 'Find λ from det(A − λI) = 0, then solve for v.' }],
+    takeaways: 'Find λ from det(A − λI) = 0, then solve for v.',
   });
   await note({
     title: 'Ownership finally clicked',
@@ -1188,8 +1189,115 @@ async function main() {
       ),
     ),
   });
-  void piano;
   void systems;
+
+  // The reading log: quick entries with one takeaway per line.
+  const source = (data: Record<string, unknown>) =>
+    payload.create({
+      collection: 'sources',
+      data: { visibility: 'public', tags: [learnTag.id], ...data } as never,
+      overrideAccess: true,
+      context: ctx,
+    });
+  await source({
+    title: 'Hash table load factor and resizing',
+    kind: 'lecture',
+    course: dsa.id,
+    author: 'CSC 201 slides · Week 4',
+    minutes: 40,
+    publishedAt: daysAgo(0, 9),
+    takeaways: [
+      'Resize when the table is about 75% full',
+      'Doubling keeps inserts O(1) amortised',
+      'Open addressing needs tombstones for deletes',
+    ].join('\n'),
+  });
+  await source({
+    title: 'Visualising eigenvectors',
+    kind: 'video',
+    url: 'https://www.youtube.com/watch?v=PFDu9oVAE-g',
+    author: '3Blue1Brown',
+    course: linalg.id,
+    minutes: 17,
+    publishedAt: daysAgo(1, 19),
+    takeaways: [
+      'An eigenvector stays on its own span after the transformation',
+      'Eigenvalue = how much that direction is stretched',
+      'A rotation in 2D has no real eigenvectors',
+    ].join('\n'),
+  });
+  await source({
+    title: 'CLRS chapter 11: Hash tables',
+    kind: 'chapter',
+    course: dsa.id,
+    book: clrs.id,
+    minutes: 75,
+    publishedAt: daysAgo(3, 16),
+    takeaways: [
+      'Chaining: each slot holds a linked list',
+      'Universal hashing defends against bad inputs',
+    ].join('\n'),
+  });
+  await source({
+    title: 'Understanding ownership',
+    kind: 'docs',
+    url: 'https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html',
+    author: 'The Rust Book',
+    track: rust.id,
+    area: 'personal',
+    minutes: 50,
+    publishedAt: daysAgo(4, 21),
+    takeaways: [
+      'Each value has exactly one owner',
+      'Borrowing with & lets you read without moving',
+      'Only one &mut at a time — no data races',
+    ].join('\n'),
+  });
+  await source({
+    title: 'How to practise scales without getting bored',
+    kind: 'video',
+    track: piano.id,
+    area: 'personal',
+    minutes: 12,
+    publishedAt: daysAgo(6, 20),
+    takeaways: [
+      'Slow and even beats fast and sloppy',
+      'Change the rhythm every day to stay focused',
+    ].join('\n'),
+  });
+  await source({
+    title: 'The Feynman technique',
+    kind: 'article',
+    url: 'https://fs.blog/feynman-technique/',
+    author: 'Farnam Street',
+    area: 'personal',
+    minutes: 10,
+    publishedAt: daysAgo(9, 8),
+    takeaways: [
+      'Explain it simply, as if to a child',
+      'Gaps in the explanation are gaps in understanding',
+    ].join('\n'),
+  });
+  await source({
+    title: 'Why SQLite is so fast',
+    kind: 'podcast',
+    author: 'The Changelog',
+    area: 'personal',
+    minutes: 65,
+    publishedAt: daysAgo(11, 18),
+    takeaways: 'Most apps never outgrow one SQLite file',
+  });
+  await source({
+    title: 'Quicksort average-case analysis',
+    kind: 'paper',
+    course: dsa.id,
+    minutes: 30,
+    publishedAt: daysAgo(15, 14),
+    takeaways: [
+      'Random pivots make the worst case vanishingly rare',
+      'Expected comparisons ≈ 1.39 n log₂ n',
+    ].join('\n'),
+  });
 
   /* ---------- pages ---------- */
   const page = (data: Record<string, unknown>) =>

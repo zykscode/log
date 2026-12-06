@@ -84,7 +84,7 @@ export default async function BookPage({ params }: Props) {
         ]}
       />
       <header className="grid gap-10 px-5 pb-12 pt-10 md:grid-cols-[minmax(12rem,18rem)_1fr] md:gap-14 md:px-10 md:pt-14">
-        <div className="max-w-[16rem] md:max-w-none">
+        <div className="max-w-64 md:max-w-none">
           <BookCover book={book} size="lg" priority />
         </div>
         <div className="min-w-0 self-end">
@@ -165,7 +165,7 @@ export default async function BookPage({ params }: Props) {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[46rem] px-5 md:px-0">
+      <div className="mx-auto max-w-184 px-5 md:px-0">
         {book.content ? <RichText data={book.content} /> : null}
 
         {book.highlights?.length ? (
@@ -192,13 +192,13 @@ export default async function BookPage({ params }: Props) {
       </div>
 
       {notes.docs.length > 0 && (
-        <section className="mx-auto mt-20 max-w-[90rem] px-5 md:px-10">
+        <section className="mx-auto mt-20 max-w-360 px-5 md:px-10">
           <SectionHeading title={`Reading notes · ${notes.totalDocs}`} />
           <NoteList notes={notes.docs} viewer={viewer} />
         </section>
       )}
 
-      <div className="mx-auto mt-16 max-w-[46rem] space-y-10 px-5 md:px-0">
+      <div className="mx-auto mt-16 max-w-184 space-y-10 px-5 md:px-0">
         <TagList tags={book.tags} />
         <SaveOffline />
       </div>

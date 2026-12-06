@@ -13,6 +13,7 @@ import {
   NoteList,
   TrackCard,
 } from '@/components/learning/Cards';
+import { LogList } from '@/components/learning/LogEntry';
 import { ListingSeo } from '@/components/ui/ListingSeo';
 import { PageHeader, SectionHeading } from '@/components/ui/PageHeader';
 import {
@@ -23,6 +24,7 @@ import {
 import {
   getBooks,
   getCourses,
+  getLearningLog,
   getLearningYear,
   getNotes,
   getStudyCalendar,
@@ -61,6 +63,7 @@ export default async function LearningPage() {
     notes,
     calendar,
     stats,
+    log,
   ] = await Promise.all([
     getTracks(viewer),
     getCourses(viewer, { kind: 'academic' }),
@@ -71,6 +74,7 @@ export default async function LearningPage() {
     getNotes(viewer, { limit: 6 }),
     getStudyCalendar(viewer),
     getLearningYear(viewer, year),
+    getLearningLog(viewer, { sourcesOnly: true, limit: 5 }),
   ]);
   const thisYear = groupByYearAndTerm(academic)[0];
   const activeTracks = tracks.filter((t) => t.status !== 'paused');
@@ -81,7 +85,8 @@ export default async function LearningPage() {
     !otherCourses.length &&
     !shelf.length &&
     !projects.length &&
-    !notes.totalDocs;
+    !notes.totalDocs &&
+    !log.length;
 
   const tiles: { value: number | string; label: string }[] = [
     { value: stats.notes, label: `Notes in ${year}` },
@@ -137,6 +142,17 @@ export default async function LearningPage() {
                 <Heatmap days={calendar} label="learning notes" />
               </div>
             )}
+          </section>
+        )}
+
+        {log.length > 0 && (
+          <section>
+            <SectionHeading
+              title="Lately read"
+              href="/learning/log"
+              linkLabel="Search the reading log"
+            />
+            <LogList items={log} />
           </section>
         )}
 

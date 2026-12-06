@@ -62,6 +62,18 @@ components/          site chrome, cards, rich-text renderer, page-builder sectio
   Routes: `app/(frontend)/learning`; cards in `components/learning`. Notes are part of
   search, tags, the archive, the sitemap, `/feed.xml` and `/learning/feed.xml`.
 
+- **Reading log**: `sources` is a light collection with no drafts. Visitors can read
+  everything that isn't *private*, through `visibleOrAuthor`. A `beforeChange` hook
+  (`payload/hooks/learning.ts`) sets `area` (academic / personal) from the linked
+  course or track, and the same hook runs on notes. `getLearningLog()` merges sources and
+  notes into one `LogItem[]`. Day keys are computed on the server in the site time
+  zone, and takeaways come from a textarea split one per line by `takeawayLines()`.
+  `/learning/log` is a static page. `components/learning/ReadingLog.tsx` searches,
+  filters and groups that list in the browser. Its state is kept in the URL query,
+  read through `useSyncExternalStore` (server snapshot `''`, so hydration matches)
+  and written with `history.replaceState`. Sources also appear in site search; a
+  result opens the log filtered to its title.
+
 - **Writing check**: a Lexical editor feature (`payload/editor/writing-check`) renders a
   panel under the editor; it posts plain text to `/api/writing-check`
   (`payload/endpoints/writingCheck.ts`, logged-in authors only), which proxies to

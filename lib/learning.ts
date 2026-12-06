@@ -3,10 +3,14 @@ import 'server-only';
 import type { PaginatedDocs, Where } from 'payload';
 import { cache } from 'react';
 
-import type { Book, Course, Note, Track } from '@/payload-types';
+import type { LogItem } from '@/components/learning/LogEntry';
+import type { Book, Course, Note, Source, Tag, Track } from '@/payload-types';
 
+import { noteTypeOf, sourceKindOf } from './constants';
 import { getPayloadClient } from './payload';
 import { and, LIST_SELECT, neighbours, visible } from './queries';
+import { docPath } from './urls';
+import { dayKey, takeawayLines } from './utils';
 import type { Viewer } from './viewer';
 
 type ID = number | string;
@@ -415,4 +419,172 @@ export async function getLearningYear(viewer: Viewer, year: number) {
     coursesCompleted: coursesThisYear.filter((c) => c.status === 'completed')
       .length,
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Reading log (sources + notes, with takeaways)                       */
+/* ------------------------------------------------------------------ */
+
+/** Reading-log entries have no drafts: visitors see the public ones. */
+const sourceVisible = (viewer: Viewer): Where[] =>
+  viewer.isAuthor ? [] : [{ visibility: { equals: 'public' } }];
+
+const hostOf = (url?: string | null) => {
+  try {
+    return url ? new URL(url).hostname.replace(/^www\./, '') : '';
+  } catch {
+    return '';
+  }
+};
+
+const tagTitles = (tags?: (number | Tag)[] | null) =>
+  (tags ?? []).flatMap((t) => (typeof t === 'object' && t ? [t.title] : []));
+
+function chipsFor(doc: Source | Note, viewer: Viewer) {
+  const out: LogItem['links'] = [];
+  const course = shown(doc.course, viewer);
+  const track = shown(doc.track, viewer);
+  const book = shown(doc.book, viewer);
+  const project = 'project' in doc ? shown(doc.project, viewer) : null;
+  if (course)
+    out.push({
+      label: course.code || course.title,
+      href: docPath('courses', course),
+    });
+  if (track)
+    out.push({
+      label: `${track.emoji || '✳'} ${track.title}`,
+      href: docPath('tracks', track),
+    });
+  if (book)
+    out.push({ label: `📖 ${book.title}`, href: docPath('books', book) });
+  if (project)
+    out.push({
+      label: `🧰 ${project.title}`,
+      href: docPath('projects', project),
+    });
+  return out;
+}
+
+/**
+ * Everything learned, newest first: logged sources and learning notes, each
+ * with its takeaways. Feeds /learning/log (searched in the browser) and the
+ * “reading” lists on course and track pages.
+ */
+export async function getLearningLog(
+  viewer: Viewer,
+  q: {
+    courses?: ID[];
+    track?: ID;
+    since?: string;
+    limit?: number;
+    /** Leave notes out (pages that already list them). */
+    sourcesOnly?: boolean;
+  } = {},
+): Promise<LogItem[]> {
+  const payload = await getPayloadClient();
+  const filters: (Where | undefined)[] = [
+    q.courses
+      ? { course: { in: q.courses.length ? q.courses : [-1] } }
+      : undefined,
+    q.track ? { track: { equals: q.track } } : undefined,
+    q.since ? { publishedAt: { greater_than_equal: q.since } } : undefined,
+  ];
+  const size = q.limit ? { limit: q.limit } : { pagination: false as const };
+  const populate = { ...POPULATE, tags: { title: true } } as const;
+  const [sources, notes] = await Promise.all([
+    payload.find({
+      collection: 'sources',
+      depth: 1,
+      ...size,
+      sort: '-publishedAt',
+      select: { searchText: false },
+      populate,
+      where: and(sourceVisible(viewer), ...filters),
+    }),
+    q.sourcesOnly
+      ? { docs: [] as Note[] }
+      : payload.find({
+          collection: 'notes',
+          draft: viewer.isAuthor,
+          depth: 1,
+          ...size,
+          sort: '-publishedAt',
+          select: {
+            title: true,
+            slug: true,
+            type: true,
+            area: true,
+            takeaways: true,
+            autoExcerpt: true,
+            publishedAt: true,
+            createdAt: true,
+            studyMinutes: true,
+            course: true,
+            track: true,
+            book: true,
+            project: true,
+            tags: true,
+            _status: true,
+            visibility: true,
+          },
+          populate,
+          where: and(visible(viewer, 'listed'), ...filters),
+        }),
+  ]);
+
+  const rows: { at: string; item: LogItem }[] = [
+    ...(sources.docs as Source[]).map((s) => {
+      const kind = sourceKindOf(s.kind);
+      const host = hostOf(s.url);
+      return {
+        at: s.publishedAt,
+        item: {
+          id: `s${s.id}`,
+          kind: 'source' as const,
+          emoji: kind?.emoji ?? '🔖',
+          typeLabel: kind?.label ?? 'Source',
+          title: s.title,
+          href: s.url && /^https?:\/\//.test(s.url) ? s.url : null,
+          external: true,
+          byline: [s.author, host].filter(Boolean).join(' · ') || undefined,
+          day: dayKey(s.publishedAt),
+          area: s.area,
+          links: chipsFor(s, viewer),
+          takeaways: takeawayLines(s.takeaways),
+          minutes: s.minutes ?? undefined,
+          tags: tagTitles(s.tags),
+          isPrivate: s.visibility === 'private',
+        },
+      };
+    }),
+    ...(notes.docs as Note[]).map((n) => {
+      const type = noteTypeOf(n.type);
+      const at = n.publishedAt ?? n.createdAt;
+      return {
+        at,
+        item: {
+          id: `n${n.id}`,
+          kind: 'note' as const,
+          emoji: type?.emoji ?? '🗒️',
+          typeLabel: type?.label ?? 'Note',
+          title: n.title,
+          href: docPath('notes', n),
+          external: false,
+          day: dayKey(at),
+          area: n.area,
+          links: chipsFor(n, viewer),
+          takeaways: takeawayLines(n.takeaways),
+          summary: n.autoExcerpt ?? undefined,
+          minutes: n.studyMinutes ?? undefined,
+          tags: tagTitles(n.tags),
+          isPrivate: n.visibility === 'private',
+          isDraft: n._status === 'draft',
+        },
+      };
+    }),
+  ];
+  rows.sort((a, b) => b.at.localeCompare(a.at));
+  const items = rows.map((r) => r.item);
+  return q.limit ? items.slice(0, q.limit) : items;
 }

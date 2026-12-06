@@ -32,7 +32,8 @@ async function count(
     | 'messages'
     | 'notes'
     | 'courses'
-    | 'books',
+    | 'books'
+    | 'sources',
   where = {},
 ) {
   try {
@@ -45,6 +46,11 @@ async function count(
   } catch {
     return 0;
   }
+}
+
+/** ISO timestamp `n` days back (the dashboard is rendered per request). */
+function daysAgo(n: number) {
+  return new Date(Date.now() - n * 864e5).toISOString();
 }
 
 /** Welcome panel at the top of the admin dashboard. */
@@ -60,6 +66,7 @@ export async function Dashboard({ payload }: Props) {
     notes,
     courses,
     books,
+    logged,
   ] = await Promise.all([
     count(payload, 'posts', { _status: { equals: 'published' } }),
     count(payload, 'posts', { _status: { equals: 'draft' } }),
@@ -77,6 +84,11 @@ export async function Dashboard({ payload }: Props) {
         { finishedAt: { greater_than_equal: `${year}-01-01T00:00:00.000Z` } },
       ],
     }),
+    count(payload, 'sources', {
+      publishedAt: {
+        greater_than_equal: daysAgo(7),
+      },
+    }),
   ]);
 
   const stats = [
@@ -85,6 +97,7 @@ export async function Dashboard({ payload }: Props) {
     ['Journal entries', entries],
     ['Diary entries', diary],
     ['Projects', projects],
+    ['Logged this week', logged],
     [`Learning notes in ${year}`, notes],
     ['Courses in progress', courses],
     [`Books read in ${year}`, books],
@@ -113,6 +126,9 @@ export async function Dashboard({ payload }: Props) {
           href="/admin/collections/posts/create"
         >
           ✍️ New blog post
+        </a>
+        <a style={action} href="/admin/collections/sources/create">
+          📚 Log what you read
         </a>
         <a style={action} href="/admin/collections/journal/create">
           📓 New journal / diary entry

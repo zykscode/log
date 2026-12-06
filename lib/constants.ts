@@ -153,6 +153,33 @@ export const RESOURCE_KINDS = [
   { value: 'other', label: 'Other' },
 ] as const;
 
+/** Academic (school) vs personal / hobby learning — used to filter the reading log. */
+export const LEARNING_AREAS = [
+  { value: 'academic', label: 'Academic', emoji: '🎓' },
+  { value: 'personal', label: 'Personal / hobby', emoji: '🌱' },
+] as const;
+export type LearningArea = (typeof LEARNING_AREAS)[number]['value'];
+
+/** What a reading-log entry is. */
+export const SOURCE_KINDS = [
+  { value: 'article', label: 'Article', emoji: '📰' },
+  { value: 'paper', label: 'Paper', emoji: '📄' },
+  { value: 'chapter', label: 'Chapter', emoji: '📖' },
+  { value: 'lecture', label: 'Lecture / slides', emoji: '🗒️' },
+  { value: 'video', label: 'Video', emoji: '🎬' },
+  { value: 'podcast', label: 'Podcast', emoji: '🎧' },
+  { value: 'docs', label: 'Docs / tutorial', emoji: '🧭' },
+  { value: 'post', label: 'Post / thread', emoji: '💬' },
+  { value: 'other', label: 'Other', emoji: '🔖' },
+] as const;
+
+export function sourceKindOf(value?: string | null) {
+  return SOURCE_KINDS.find((k) => k.value === value);
+}
+export function areaOf(value?: string | null) {
+  return LEARNING_AREAS.find((a) => a.value === value);
+}
+
 export function noteTypeOf(value?: string | null) {
   return NOTE_TYPES.find((t) => t.value === value);
 }

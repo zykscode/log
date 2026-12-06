@@ -28,6 +28,7 @@ const KIND_LABEL: Record<string, string> = {
   course: 'Course',
   book: 'Book',
   track: 'Learning',
+  source: 'Reading log',
   page: 'Page',
   action: 'Go to',
 };

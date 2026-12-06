@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 
 import { Progress, StatusPill } from '@/components/learning/Bits';
 import { BookShelf, NoteList } from '@/components/learning/Cards';
+import { LogList } from '@/components/learning/LogEntry';
 import { RichText } from '@/components/rich-text/RichText';
 import { EditLink } from '@/components/site/AuthorBar';
 import { SaveOffline } from '@/components/site/Pwa';
@@ -15,6 +16,7 @@ import { breadcrumbsLd, courseLd, JsonLd } from '@/lib/jsonld';
 import {
   getBooks,
   getCourse,
+  getLearningLog,
   getNotes,
   progressOf,
   shown,
@@ -70,9 +72,10 @@ export default async function CoursePage({ params }: Props) {
     if (to) permanentRedirect(to);
     notFound();
   }
-  const [notes, books, settings] = await Promise.all([
+  const [notes, books, reading, settings] = await Promise.all([
     getNotes(viewer, { courses: [course.id], limit: 200 }),
     getBooks(viewer, { course: course.id }),
+    getLearningLog(viewer, { courses: [course.id], sourcesOnly: true }),
     getSettings(),
   ]);
   const kind = courseKindOf(course.kind);
@@ -209,7 +212,7 @@ export default async function CoursePage({ params }: Props) {
         </div>
       )}
 
-      <div className="mx-auto max-w-[46rem] space-y-16 px-5 md:px-0">
+      <div className="mx-auto max-w-184 space-y-16 px-5 md:px-0">
         {course.modules?.length ? (
           <section aria-labelledby="syllabus">
             <div className="mb-4 flex items-end justify-between gap-6">
@@ -257,13 +260,24 @@ export default async function CoursePage({ params }: Props) {
       </div>
 
       {books.length > 0 && (
-        <section className="mx-auto mt-20 max-w-[90rem] px-5 md:px-10">
+        <section className="mx-auto mt-20 max-w-360 px-5 md:px-10">
           <SectionHeading title="Textbooks & reading" href="/learning/books" />
           <BookShelf books={books} />
         </section>
       )}
 
-      <section className="mx-auto mt-20 max-w-[90rem] px-5 md:px-10">
+      {reading.length > 0 && (
+        <section className="mx-auto mt-20 max-w-360 px-5 md:px-10">
+          <SectionHeading
+            title={`Reading log · ${reading.length}`}
+            href={`/learning/log?q=${encodeURIComponent(course.code || course.title)}`}
+            linkLabel="Search in the log"
+          />
+          <LogList items={reading} />
+        </section>
+      )}
+
+      <section className="mx-auto mt-20 max-w-360 px-5 md:px-10">
         <SectionHeading
           title={`Notes · ${notes.totalDocs}`}
           href={viewer.isAuthor ? '/admin/collections/notes/create' : undefined}
@@ -282,7 +296,7 @@ export default async function CoursePage({ params }: Props) {
         )}
       </section>
 
-      <div className="mx-auto mt-16 max-w-[46rem] space-y-10 px-5 md:px-0">
+      <div className="mx-auto mt-16 max-w-184 space-y-10 px-5 md:px-0">
         <TagList tags={course.tags} />
         <SaveOffline />
       </div>

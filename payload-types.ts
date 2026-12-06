@@ -70,8 +70,9 @@ export interface Config {
     posts: Post;
     journal: Journal;
     projects: Project;
-    courses: Course;
+    sources: Source;
     notes: Note;
+    courses: Course;
     books: Book;
     tracks: Track;
     pages: Page;
@@ -105,8 +106,9 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     journal: JournalSelect<false> | JournalSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
-    courses: CoursesSelect<false> | CoursesSelect<true>;
+    sources: SourcesSelect<false> | SourcesSelect<true>;
     notes: NotesSelect<false> | NotesSelect<true>;
+    courses: CoursesSelect<false> | CoursesSelect<true>;
     books: BooksSelect<false> | BooksSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -611,6 +613,40 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Log what you read, watched or listened to, with your takeaways (one per line). Everything here is searchable at /learning/log, by day or by week.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sources".
+ */
+export interface Source {
+  id: number;
+  title: string;
+  url?: string | null;
+  kind: 'article' | 'paper' | 'chapter' | 'lecture' | 'video' | 'podcast' | 'docs' | 'post' | 'other';
+  /**
+   * Set for you when you link a school course (academic) or a learning track (personal).
+   */
+  area: 'academic' | 'personal';
+  publishedAt: string;
+  /**
+   * One per line. Each line becomes a bullet you can search.
+   */
+  takeaways?: string | null;
+  course?: (number | null) | Course;
+  track?: (number | null) | Track;
+  book?: (number | null) | Book;
+  author?: string | null;
+  minutes?: number | null;
+  /**
+   * Unlisted pages are hidden from lists, feeds, search and the sitemap.
+   */
+  visibility: 'public' | 'unlisted' | 'private';
+  tags?: (number | Tag)[] | null;
+  searchText?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * School/university courses and online courses. Academic ones are grouped by academic year and term on /learning/academics. Write about each class in Learning notes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -747,14 +783,9 @@ export interface Note {
     [k: string]: unknown;
   } | null;
   /**
-   * The few things worth remembering. Shown as a summary box.
+   * One per line. Shown as a summary box and searchable in the reading log.
    */
-  takeaways?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
+  takeaways?: string | null;
   /**
    * What you still don’t understand. Come back and tick them off.
    */
@@ -801,6 +832,10 @@ export interface Note {
    * Unlisted pages are hidden from lists, feeds, search and the sitemap.
    */
   visibility: 'public' | 'unlisted' | 'private';
+  /**
+   * Set for you from the linked course (school → academic) or learning track (personal).
+   */
+  area: 'academic' | 'personal';
   tags?: (number | Tag)[] | null;
   readingTime?: number | null;
   wordCount?: number | null;
@@ -1377,12 +1412,16 @@ export interface PayloadLockedDocument {
         value: number | Project;
       } | null)
     | ({
-        relationTo: 'courses';
-        value: number | Course;
+        relationTo: 'sources';
+        value: number | Source;
       } | null)
     | ({
         relationTo: 'notes';
         value: number | Note;
+      } | null)
+    | ({
+        relationTo: 'courses';
+        value: number | Course;
       } | null)
     | ({
         relationTo: 'books';
@@ -1609,6 +1648,79 @@ export interface ProjectsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sources_select".
+ */
+export interface SourcesSelect<T extends boolean = true> {
+  title?: T;
+  url?: T;
+  kind?: T;
+  area?: T;
+  publishedAt?: T;
+  takeaways?: T;
+  course?: T;
+  track?: T;
+  book?: T;
+  author?: T;
+  minutes?: T;
+  visibility?: T;
+  tags?: T;
+  searchText?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notes_select".
+ */
+export interface NotesSelect<T extends boolean = true> {
+  title?: T;
+  type?: T;
+  course?: T;
+  track?: T;
+  content?: T;
+  takeaways?: T;
+  questions?:
+    | T
+    | {
+        text?: T;
+        answered?: T;
+        id?: T;
+      };
+  week?: T;
+  studyMinutes?: T;
+  book?: T;
+  project?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  coverImage?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+        noindex?: T;
+      };
+  slug?: T;
+  publishedAt?: T;
+  visibility?: T;
+  area?: T;
+  tags?: T;
+  readingTime?: T;
+  wordCount?: T;
+  searchText?: T;
+  autoExcerpt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "courses_select".
  */
 export interface CoursesSelect<T extends boolean = true> {
@@ -1657,61 +1769,6 @@ export interface CoursesSelect<T extends boolean = true> {
   publishedAt?: T;
   visibility?: T;
   track?: T;
-  tags?: T;
-  readingTime?: T;
-  wordCount?: T;
-  searchText?: T;
-  autoExcerpt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "notes_select".
- */
-export interface NotesSelect<T extends boolean = true> {
-  title?: T;
-  type?: T;
-  course?: T;
-  track?: T;
-  content?: T;
-  takeaways?:
-    | T
-    | {
-        text?: T;
-        id?: T;
-      };
-  questions?:
-    | T
-    | {
-        text?: T;
-        answered?: T;
-        id?: T;
-      };
-  week?: T;
-  studyMinutes?: T;
-  book?: T;
-  project?: T;
-  links?:
-    | T
-    | {
-        label?: T;
-        url?: T;
-        id?: T;
-      };
-  coverImage?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        image?: T;
-        description?: T;
-        noindex?: T;
-      };
-  slug?: T;
-  publishedAt?: T;
-  visibility?: T;
   tags?: T;
   readingTime?: T;
   wordCount?: T;

@@ -140,7 +140,7 @@ export async function EntryView({
         </h1>
       </header>
 
-      <div className="mx-auto max-w-[46rem] px-5 md:px-0">
+      <div className="mx-auto max-w-184 px-5 md:px-0">
         {entry.coverImage && typeof entry.coverImage === 'object' && (
           <MediaImage
             media={entry.coverImage as Media}

@@ -40,6 +40,7 @@ const KIND: Record<string, string> = {
   course: 'Course',
   book: 'Book',
   track: 'Learning',
+  source: 'Reading log',
 };
 
 export default async function SearchPage({ searchParams }: Props) {

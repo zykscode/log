@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 
 import { Progress, StatusPill } from '@/components/learning/Bits';
 import { BookShelf, CourseRow, NoteList } from '@/components/learning/Cards';
+import { LogList } from '@/components/learning/LogEntry';
 import { RichText } from '@/components/rich-text/RichText';
 import { EditLink } from '@/components/site/AuthorBar';
 import { SaveOffline } from '@/components/site/Pwa';
@@ -14,6 +15,7 @@ import { breadcrumbsLd, JsonLd } from '@/lib/jsonld';
 import {
   getBooks,
   getCourses,
+  getLearningLog,
   getNotes,
   getTrack,
   progressOf,
@@ -54,10 +56,11 @@ export default async function TrackPage({ params }: Props) {
     if (to) permanentRedirect(to);
     notFound();
   }
-  const [notes, courses, books] = await Promise.all([
+  const [notes, courses, books, reading] = await Promise.all([
     getNotes(viewer, { track: track.id, limit: 100 }),
     getCourses(viewer, { track: track.id }),
     getBooks(viewer, { track: track.id }),
+    getLearningLog(viewer, { track: track.id, sourcesOnly: true }),
   ]);
   const progress = progressOf(track.goals);
   const minutes = notes.docs.reduce((n, d) => n + (d.studyMinutes ?? 0), 0);
@@ -113,7 +116,7 @@ export default async function TrackPage({ params }: Props) {
         )}
       </header>
 
-      <div className="mx-auto max-w-[46rem] space-y-14 px-5 md:px-0">
+      <div className="mx-auto max-w-184 space-y-14 px-5 md:px-0">
         {track.goals?.length ? (
           <section aria-labelledby="goals">
             <div className="mb-4 flex items-end justify-between gap-6">
@@ -202,7 +205,7 @@ export default async function TrackPage({ params }: Props) {
       </div>
 
       {courses.length > 0 && (
-        <section className="mx-auto mt-20 max-w-[90rem] px-5 md:px-10">
+        <section className="mx-auto mt-20 max-w-360 px-5 md:px-10">
           <SectionHeading title="Courses" />
           <div className="border-b border-line">
             {courses.map((c) => (
@@ -213,20 +216,31 @@ export default async function TrackPage({ params }: Props) {
       )}
 
       {books.length > 0 && (
-        <section className="mx-auto mt-20 max-w-[90rem] px-5 md:px-10">
+        <section className="mx-auto mt-20 max-w-360 px-5 md:px-10">
           <SectionHeading title="Books" />
           <BookShelf books={books} />
         </section>
       )}
 
+      {reading.length > 0 && (
+        <section className="mx-auto mt-20 max-w-360 px-5 md:px-10">
+          <SectionHeading
+            title={`Reading log · ${reading.length}`}
+            href={`/learning/log?q=${encodeURIComponent(track.title)}`}
+            linkLabel="Search in the log"
+          />
+          <LogList items={reading} />
+        </section>
+      )}
+
       {notes.docs.length > 0 && (
-        <section className="mx-auto mt-20 max-w-[90rem] px-5 md:px-10">
+        <section className="mx-auto mt-20 max-w-360 px-5 md:px-10">
           <SectionHeading title={`Notes · ${notes.totalDocs}`} />
           <NoteList notes={notes.docs} viewer={viewer} />
         </section>
       )}
 
-      <div className="mx-auto mt-16 max-w-[46rem] space-y-10 px-5 md:px-0">
+      <div className="mx-auto mt-16 max-w-184 space-y-10 px-5 md:px-0">
         <TagList tags={track.tags} />
         <SaveOffline />
       </div>

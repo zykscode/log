@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 export type LearningSection =
-  'overview' | 'academics' | 'courses' | 'notes' | 'books';
+  'overview' | 'log' | 'academics' | 'courses' | 'notes' | 'books';
 
 const SECTIONS: { key: LearningSection; label: string; href: string }[] = [
   { key: 'overview', label: 'Overview', href: '/learning' },
+  { key: 'log', label: 'Reading log', href: '/learning/log' },
   { key: 'academics', label: 'Academics', href: '/learning/academics' },
   { key: 'courses', label: 'Courses', href: '/learning/courses' },
   { key: 'notes', label: 'Notes', href: '/learning/notes' },
@@ -173,6 +174,7 @@ export function StatTiles({
 }
 
 export const NEW_LEARNING = [
+  { label: 'Log what you read', collection: 'sources' },
   { label: 'Note', collection: 'notes' },
   { label: 'Course', collection: 'courses' },
   { label: 'Book', collection: 'books' },

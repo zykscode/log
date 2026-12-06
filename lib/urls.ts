@@ -11,7 +11,8 @@ export type DocCollection =
   | 'courses'
   | 'notes'
   | 'books'
-  | 'tracks';
+  | 'tracks'
+  | 'sources';
 
 type DocLike =
   { slug?: string | null; type?: string | null } | null | undefined;
@@ -44,6 +45,12 @@ export function docPath(
       return `/learning/books/${slug}`;
     case 'tracks':
       return `/learning/tracks/${slug}`;
+    case 'sources':
+      // Reading-log entries have no page of their own: open the log filtered
+      // to the entry (pass its title as `slug`).
+      return slug
+        ? `/learning/log?q=${encodeURIComponent(slug)}`
+        : '/learning/log';
     default:
       return '/';
   }

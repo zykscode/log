@@ -95,6 +95,7 @@ export const computeContentStats: CollectionBeforeChangeHook = ({
     data?.author,
     data?.code,
     data?.institution,
+    data?.takeaways,
   ]
     .filter((v): v is string => typeof v === 'string' && v.length > 0)
     .join('\n');

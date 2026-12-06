@@ -26,6 +26,7 @@ Everything is edited at **`/admin`** (works on phone, tablet and desktop).
 | **Blog posts** | Essays, long notes | Subtitle, cover, category, tags, series + part, featured ⭐, table of contents, comments, large type, canonical URL, SEO tab |
 | **Journal & diary** | Short dated entries | Type (journal/diary), mood, weather, location, listening/reading/watching, “good things” list, cover |
 | **Portfolio** | Projects, case studies | Role, client, year, status, disciplines, tools, links, results (big numbers), testimonial, gallery, related posts |
+| **Learn → Reading log** | One quick entry per thing you read, watched or listened to | Link, type, academic / personal, date, takeaways (one per line), course / track / book, author, time spent |
 | **Learn → Courses** | School classes, online courses, certifications | Code, kind, status, school, lecturer, academic year + term, credits, dates, syllabus checklist, links, reflection, grade |
 | **Learn → Learning notes** | What you learned: after a lecture, a study session, a chapter | Type, course / track / book / project, key takeaways, open questions, time spent, week, resources |
 | **Learn → Books** | Your bookshelf | Author, status, rating, format, dates, pages, your take, review, highlights, textbook for a course |
@@ -35,7 +36,36 @@ Everything is edited at **`/admin`** (works on phone, tablet and desktop).
 ## The learning section (`/learning`)
 
 Everything in the admin's **Learn** group feeds one hub at `/learning`, with tabs for
-**Academics**, **Courses**, **Notes** and **Books**.
+**Reading log**, **Academics**, **Courses**, **Notes** and **Books**.
+
+**The reading log (daily / weekly sources and takeaways)**
+
+Whenever you read an article or paper, watch a lecture or video, or listen to a
+podcast, open **Learn → Reading log → Create** (or *📚 Log what you read* on the
+dashboard) and fill in:
+
+- **Title**, and the **Link** if there is one
+- **Type** (article, paper, chapter, lecture / slides, video, podcast, docs, post …)
+- **Academic** or **Personal / hobby**. This is set for you when you pick a school
+  **Course** (academic) or a **Learning track** (personal).
+- **Takeaways**, one per line. Pasted bullets (`-`, `•`, `1.`) are cleaned up.
+
+Save, and it's in the log straight away (there are no drafts). Make an entry
+*Private* to keep it to yourself.
+
+`/learning/log` shows every entry together with your learning notes' takeaways:
+
+- **Search box**: filters as you type, across titles, takeaways, authors, courses,
+  tracks, books and tags. Every word must match, and matches are highlighted.
+- **🎓 Academic / 🌱 Personal / hobby** chips, each with a count.
+- **Everything / Sources / Notes**, and **Daily / Weekly** grouping. Each day or week
+  shows how many sources, takeaways and minutes it holds.
+- **Copy** on any day or week puts it on the clipboard as Markdown, ready for
+  revision notes or a weekly review.
+
+The filters are kept in the address (e.g. `/learning/log?q=hash&area=academic&view=day`),
+so you can bookmark a search. Course and track pages list their sources too, with a
+*Search in the log* link.
 
 **Starting a school year**
 
@@ -49,8 +79,8 @@ Everything in the admin's **Learn** group feeds one hub at `/learning`, with tab
 
 **After every class or study session**, create a **Learning note**: pick the type
 (lecture notes, study session, today I learned, summary, assignment, exam prep,
-reflection), choose the **Course**, write what you learned, and add **Key takeaways**
-(shown as a summary box), **Open questions** (tick them once answered) and **Time spent**.
+reflection), choose the **Course**, write what you learned, and add **Key takeaways**,
+one per line (shown as a summary box and searchable in the reading log), **Open questions** (tick them once answered) and **Time spent**.
 The note then appears on the course page, the academics study journal, the notes feed
 and the study calendar. Notes also link to a **Book**, a **Learning track** or a
 **Project** (Details tab).

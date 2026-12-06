@@ -78,6 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
     entry('/tags', null, 0.4, 'weekly'),
     entry('/learning', newest(learning), 0.8, 'weekly'),
+    entry('/learning/log', newest(notes), 0.7, 'daily'),
     entry('/learning/academics', newest(courses), 0.7, 'weekly'),
     entry('/learning/courses', newest(courses), 0.6, 'weekly'),
     entry('/learning/notes', newest(notes), 0.7, 'daily'),

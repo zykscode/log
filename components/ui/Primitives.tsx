@@ -18,7 +18,7 @@ export function Container({
         'mx-auto w-full px-5 md:px-10',
         size === 'narrow' && 'max-w-3xl',
         size === 'default' && 'max-w-6xl',
-        size === 'wide' && 'max-w-[90rem]',
+        size === 'wide' && 'max-w-360',
         className,
       )}
     >

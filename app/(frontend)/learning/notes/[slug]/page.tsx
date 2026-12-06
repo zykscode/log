@@ -20,7 +20,7 @@ import {
   getSettings,
 } from '@/lib/queries';
 import { docPath } from '@/lib/urls';
-import { cn, formatDate, formatMinutes } from '@/lib/utils';
+import { cn, formatDate, formatMinutes, takeawayLines } from '@/lib/utils';
 import { getViewer } from '@/lib/viewer';
 import type { Media } from '@/payload-types';
 
@@ -79,6 +79,7 @@ export default async function NotePage({ params }: Props) {
     : { name: 'Notes', path: '/learning/notes' };
   const cover =
     typeof note.coverImage === 'object' ? (note.coverImage as Media) : null;
+  const takeaways = takeawayLines(note.takeaways);
 
   return (
     <article className="pb-24">
@@ -154,7 +155,7 @@ export default async function NotePage({ params }: Props) {
         )}
       </header>
 
-      <div className="mx-auto max-w-[46rem] px-5 md:px-0">
+      <div className="mx-auto max-w-184 px-5 md:px-0">
         {cover && (
           <MediaImage
             media={cover}
@@ -164,16 +165,16 @@ export default async function NotePage({ params }: Props) {
           />
         )}
 
-        {note.takeaways?.length ? (
-          <aside className="mb-12 rounded-2xl bg-fg/[0.04] p-6">
+        {takeaways.length ? (
+          <aside className="mb-12 rounded-2xl bg-fg/4 p-6">
             <h2 className="eyebrow mb-4 text-accent">Key takeaways</h2>
             <ul className="space-y-2.5 text-lg leading-snug">
-              {note.takeaways.map((t, i) => (
-                <li key={t.id ?? i} className="flex gap-3">
+              {takeaways.map((t, i) => (
+                <li key={i} className="flex gap-3">
                   <span className="text-accent" aria-hidden>
                     →
                   </span>
-                  {t.text}
+                  {t}
                 </li>
               ))}
             </ul>

@@ -20,6 +20,7 @@ import { Notes } from './payload/collections/Notes';
 import { Pages } from './payload/collections/Pages';
 import { Posts } from './payload/collections/Posts';
 import { Projects } from './payload/collections/Projects';
+import { Sources } from './payload/collections/Sources';
 import { Categories, Series, Tags } from './payload/collections/Taxonomies';
 import { Tracks } from './payload/collections/Tracks';
 import { Users } from './payload/collections/Users';
@@ -174,8 +175,9 @@ export default buildConfig({
     Posts,
     Journal,
     Projects,
-    Courses,
+    Sources,
     Notes,
+    Courses,
     Books,
     Tracks,
     Pages,

@@ -22,7 +22,7 @@ import type { Viewer } from './viewer';
 export type ContentCollection = 'posts' | 'journal' | 'projects';
 /** Everything search can return (content + the learning section). */
 export type SearchCollection =
-  ContentCollection | 'notes' | 'courses' | 'books' | 'tracks';
+  ContentCollection | 'notes' | 'courses' | 'books' | 'tracks' | 'sources';
 export type EntryType = 'journal' | 'diary';
 
 export const LIST_SELECT = { content: false, searchText: false } as const;
@@ -560,7 +560,8 @@ export type ArchiveItem = {
     | 'note'
     | 'course'
     | 'book'
-    | 'track';
+    | 'track'
+    | 'source';
   title: string;
   slug: string;
   publishedAt: string;
@@ -715,29 +716,54 @@ export async function searchContent(
     'courses',
     'books',
     'tracks',
+    'sources',
   ];
   const run = (collection: SearchCollection) =>
-    payload
-      .find({
-        collection,
-        draft: viewer.isAuthor,
-        depth: 0,
-        limit: 40,
-        sort: '-publishedAt',
-        select: {
-          title: true,
-          slug: true,
-          publishedAt: true,
-          searchText: true,
-          _status: true,
-          visibility: true,
-          ...(collection === 'journal' || collection === 'notes'
-            ? { type: true }
-            : {}),
-        } as never,
-        where: and(visible(viewer, 'listed'), match),
-      })
-      .then((res) => res.docs.map((d) => toResult(collection, d as never)));
+    collection === 'sources'
+      ? // Reading-log entries have no drafts and no page of their own.
+        payload
+          .find({
+            collection,
+            depth: 0,
+            limit: 40,
+            sort: '-publishedAt',
+            select: {
+              title: true,
+              publishedAt: true,
+              searchText: true,
+              visibility: true,
+            },
+            where: and(
+              viewer.isAuthor ? [] : [{ visibility: { equals: 'public' } }],
+              match,
+            ),
+          })
+          .then((res) =>
+            res.docs.map((d) =>
+              toResult(collection, { ...d, slug: d.title } as never),
+            ),
+          )
+      : payload
+          .find({
+            collection,
+            draft: viewer.isAuthor,
+            depth: 0,
+            limit: 40,
+            sort: '-publishedAt',
+            select: {
+              title: true,
+              slug: true,
+              publishedAt: true,
+              searchText: true,
+              _status: true,
+              visibility: true,
+              ...(collection === 'journal' || collection === 'notes'
+                ? { type: true }
+                : {}),
+            } as never,
+            where: and(visible(viewer, 'listed'), match),
+          })
+          .then((res) => res.docs.map((d) => toResult(collection, d as never)));
 
   const snippetOf = (text: string) => {
     const lower = text.toLowerCase();
@@ -758,6 +784,7 @@ export async function searchContent(
     courses: 'course',
     books: 'book',
     tracks: 'track',
+    sources: 'source',
   };
   const toResult = (
     collection: SearchCollection,

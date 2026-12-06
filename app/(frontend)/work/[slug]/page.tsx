@@ -176,12 +176,12 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       ) : null}
 
-      <div className="mx-auto max-w-[46rem] px-5 md:px-0">
+      <div className="mx-auto max-w-184 px-5 md:px-0">
         <RichText data={project.content} />
       </div>
 
       {gallery.length > 0 && (
-        <div className="mx-auto max-w-[90rem] px-5 md:px-10">
+        <div className="mx-auto max-w-360 px-5 md:px-10">
           <Gallery images={gallery} layout="masonry" columns="3" />
         </div>
       )}
@@ -206,7 +206,7 @@ export default async function ProjectPage({ params }: Props) {
         </figure>
       )}
 
-      <div className="mx-auto mt-12 max-w-[46rem] space-y-10 px-5 md:px-0">
+      <div className="mx-auto mt-12 max-w-184 space-y-10 px-5 md:px-0">
         <TagList tags={project.tags} />
         <SaveOffline />
         {related.length > 0 && (
@@ -222,7 +222,7 @@ export default async function ProjectPage({ params }: Props) {
       </div>
 
       {others.length > 0 && (
-        <section className="mx-auto mt-24 max-w-[90rem] px-5 md:px-10">
+        <section className="mx-auto mt-24 max-w-360 px-5 md:px-10">
           <SectionHeading title="More work" href="/work" linkLabel="All work" />
           <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2">
             {others.map((p) => (

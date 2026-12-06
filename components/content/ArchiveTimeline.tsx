@@ -15,7 +15,8 @@ export type ArchiveRow = {
     | 'note'
     | 'course'
     | 'book'
-    | 'track';
+    | 'track'
+    | 'source';
   title: string;
   href: string;
   date: string;

@@ -35,6 +35,18 @@ export function formatDate(
   );
 }
 
+/** "YYYY-MM-DD" for a moment, in the site's time zone (for grouping by day). */
+export function dayKey(input: string | number | Date = new Date()): string {
+  const d = new Date(input);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+}
+
 export function dateParts(input: string | Date) {
   const d = new Date(input);
   const get = (o: Intl.DateTimeFormatOptions) =>
@@ -66,6 +78,17 @@ export function toRoman(num: number): string {
     }
   }
   return out;
+}
+
+/**
+ * Takeaways are typed one per line. Leading bullets or numbers people paste
+ * in ("- ", "• ", "1. ") are dropped.
+ */
+export function takeawayLines(text?: string | null): string[] {
+  return (text ?? '')
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*(?:[-*•–→]|\d+[.)])\s+/, '').trim())
+    .filter(Boolean);
 }
 
 /** 45 → "45 min", 90 → "1 h 30 min", 120 → "2 h". */

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 
-import { NOTE_TYPES } from '../../lib/constants';
+import { LEARNING_AREAS, NOTE_TYPES } from '../../lib/constants';
 import { previewPath } from '../../lib/urls';
 import { authenticated, publishedOrAuthor } from '../access';
 import { richEditor } from '../editor/full';
@@ -18,6 +18,7 @@ import {
   revalidateAfterChange,
   revalidateAfterDelete,
 } from '../hooks';
+import { deriveArea } from '../hooks/learning';
 
 export const Notes: CollectionConfig = {
   slug: 'notes',
@@ -90,15 +91,14 @@ export const Notes: CollectionConfig = {
             { name: 'content', type: 'richText', editor: richEditor },
             {
               name: 'takeaways',
-              type: 'array',
+              type: 'textarea',
               label: 'Key takeaways',
-              labels: { singular: 'Takeaway', plural: 'Takeaways' },
               admin: {
+                rows: 4,
+                placeholder: 'One takeaway per line',
                 description:
-                  'The few things worth remembering. Shown as a summary box.',
-                initCollapsed: true,
+                  'One per line. Shown as a summary box and searchable in the reading log.',
               },
-              fields: [{ name: 'text', type: 'text', required: true }],
             },
             {
               name: 'questions',
@@ -181,11 +181,27 @@ export const Notes: CollectionConfig = {
     slugField(),
     publishedAtField({ label: 'Date', defaultNow: true }),
     visibilityField('public'),
+    {
+      name: 'area',
+      type: 'radio',
+      required: true,
+      defaultValue: 'academic',
+      index: true,
+      options: LEARNING_AREAS.map((a) => ({
+        value: a.value,
+        label: `${a.emoji} ${a.label}`,
+      })),
+      admin: {
+        position: 'sidebar',
+        description:
+          'Set for you from the linked course (school → academic) or learning track (personal).',
+      },
+    },
     tagsField,
     ...contentStatsFields,
   ],
   hooks: {
-    beforeChange: [computeContentStats],
+    beforeChange: [deriveArea, computeContentStats],
     afterChange: [revalidateAfterChange],
     afterDelete: [revalidateAfterDelete],
   },
