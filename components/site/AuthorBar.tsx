@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { getViewer } from '@/lib/viewer';
 
 /** Floating bar shown only in author mode (drafts + private entries visible). */
@@ -16,6 +18,13 @@ export async function AuthorBar() {
           · drafts, scheduled &amp; private visible
         </span>
       </span>
+      <Link
+        href="/learning/log/new"
+        className="rounded-full px-3 py-1.5 hover:bg-bone/10"
+        title="Log what you read"
+      >
+        📚 Log
+      </Link>
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- admin/route handler: full page load */}
       <a href="/admin" className="rounded-full px-3 py-1.5 hover:bg-bone/10">
         Admin

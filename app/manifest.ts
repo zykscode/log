@@ -49,7 +49,21 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
         purpose: 'maskable',
       },
     ],
+    // Installed on a phone, the site shows up in the Share menu: sharing a
+    // link opens the reading log's quick-add form, filled in.
+    share_target: {
+      action: '/learning/log/new',
+      method: 'GET',
+      enctype: 'application/x-www-form-urlencoded',
+      params: { title: 'title', text: 'text', url: 'url' },
+    },
     shortcuts: [
+      {
+        name: 'Log what you read',
+        short_name: 'Log it',
+        url: '/learning/log/new',
+        icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
+      },
       {
         name: 'Blog',
         url: '/blog',

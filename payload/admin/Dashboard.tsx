@@ -127,7 +127,7 @@ export async function Dashboard({ payload }: Props) {
         >
           ✍️ New blog post
         </a>
-        <a style={action} href="/admin/collections/sources/create">
+        <a style={action} href="/learning/log/new">
           📚 Log what you read
         </a>
         <a style={action} href="/admin/collections/journal/create">

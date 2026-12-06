@@ -173,6 +173,8 @@ export const SOURCE_KINDS = [
   { value: 'other', label: 'Other', emoji: '🔖' },
 ] as const;
 
+export type SourceKind = (typeof SOURCE_KINDS)[number]['value'];
+
 export function sourceKindOf(value?: string | null) {
   return SOURCE_KINDS.find((k) => k.value === value);
 }

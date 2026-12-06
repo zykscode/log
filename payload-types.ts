@@ -613,7 +613,7 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Log what you read, watched or listened to, with your takeaways (one per line). Everything here is searchable at /learning/log, by day or by week.
+ * Log what you read, watched or listened to, with your takeaways (one per line). Everything here is searchable at /learning/log, by day or by week. Faster: /learning/log/new (also in your phone’s Share menu once the site is installed).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sources".

@@ -40,7 +40,7 @@ export async function enterAuthorMode(
   if (!user) {
     draft.disable();
     redirect(
-      `/admin/login?redirect=${encodeURIComponent(`/next/author?redirect=${path}`)}`,
+      `/admin/login?redirect=${encodeURIComponent(`/next/author?redirect=${encodeURIComponent(path)}`)}`,
     );
   }
   draft.enable();

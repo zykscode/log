@@ -39,6 +39,7 @@ SEED_RESET=1 pnpm seed           # wipe content and reseed (careful)
 | `/work`, `/work/[slug]` | Portfolio & case studies | Portfolio |
 | `/learning` | Learning hub: this year in numbers, study calendar, what I'm learning, academics, courses, reading, projects I'm on, latest notes | automatic |
 | `/learning/log` | Reading log: every source you logged plus notes with takeaways, searchable as you type, grouped by day or week, filtered by academic / personal | Reading log + Learning notes |
+| `/learning/log/new` | Quick capture (author only): paste or share a link, takeaways, save. It's the installed app's Share target and home-screen shortcut, and the bookmarklet's destination | Reading log |
 | `/learning/academics` | School/university courses by academic year → term, plus the study journal | Courses (kind *Academic*) |
 | `/learning/courses`, `/learning/courses/[slug]` | Every course: syllabus progress, reflection, grade (private unless shown), textbooks, notes | Courses |
 | `/learning/notes`, `/learning/notes/[slug]` | The learning journal: lecture notes, study sessions, TIL, summaries | Learning notes |

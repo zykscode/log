@@ -50,7 +50,7 @@ export default async function ReadingLogPage() {
           viewer.isAuthor ? (
             <AuthorLinks
               links={[
-                { label: 'Log what you read', collection: 'sources' },
+                { label: 'Log what you read', href: '/learning/log/new' },
                 { label: 'Note', collection: 'notes' },
               ]}
             />

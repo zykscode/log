@@ -74,6 +74,21 @@ components/          site chrome, cards, rich-text renderer, page-builder sectio
   and written with `history.replaceState`. Sources also appear in site search; a
   result opens the log filtered to its title.
 
+- **Quick capture** (`/learning/log/new`): a dynamic, noindex page that checks the
+  Payload session itself and redirects to the admin login otherwise. It saves through
+  a server action (`actions.ts`), which checks the session again, validates every
+  field and creates the doc with `overrideAccess: false`. The PWA manifest's
+  `share_target` (GET `title`/`text`/`url`) and the bookmarklet (`url`/`title`/`sel`)
+  open it filled in, and the service worker never caches it. Links are cleaned by
+  `lib/links.ts`, which drops tracking parameters and guesses the type; pure
+  functions, shared with the browser. Titles come from `lib/link-preview.ts`:
+  oEmbed for YouTube, Vimeo and Spotify, otherwise the page's
+  `citation_*`/Open Graph/`<title>` tags. That lookup runs only for the logged-in
+  author (page render, or `GET /next/link`), refuses private, loopback and
+  link-local addresses on every redirect hop, times out after 5 s and reads at most
+  400 KB. The save action relies on Payload's CSRF check, so the request's `Origin`
+  must match `NEXT_PUBLIC_SERVER_URL`, the same rule the admin follows.
+
 - **Writing check**: a Lexical editor feature (`payload/editor/writing-check`) renders a
   panel under the editor; it posts plain text to `/api/writing-check`
   (`payload/endpoints/writingCheck.ts`, logged-in authors only), which proxies to

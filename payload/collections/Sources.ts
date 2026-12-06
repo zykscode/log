@@ -18,7 +18,7 @@ export const Sources: CollectionConfig = {
     group: 'Learn',
     useAsTitle: 'title',
     description:
-      'Log what you read, watched or listened to, with your takeaways (one per line). Everything here is searchable at /learning/log, by day or by week.',
+      'Log what you read, watched or listened to, with your takeaways (one per line). Everything here is searchable at /learning/log, by day or by week. Faster: /learning/log/new (also in your phone’s Share menu once the site is installed).',
     defaultColumns: ['title', 'area', 'kind', 'publishedAt', 'visibility'],
     listSearchableFields: ['title', 'author', 'url', 'takeaways'],
     pagination: { defaultLimit: 50 },

@@ -174,7 +174,7 @@ export function StatTiles({
 }
 
 export const NEW_LEARNING = [
-  { label: 'Log what you read', collection: 'sources' },
+  { label: 'Log what you read', href: '/learning/log/new' },
   { label: 'Note', collection: 'notes' },
   { label: 'Course', collection: 'courses' },
   { label: 'Book', collection: 'books' },
@@ -185,14 +185,14 @@ export const NEW_LEARNING = [
 export function AuthorLinks({
   links,
 }: {
-  links: { label: string; collection: string }[];
+  links: { label: string; collection?: string; href?: string }[];
 }) {
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {links.map((l) => (
         <a
-          key={l.collection}
-          href={`/admin/collections/${l.collection}/create`}
+          key={l.href ?? l.collection}
+          href={l.href ?? `/admin/collections/${l.collection}/create`}
           className="text-accent hover:underline"
         >
           + {l.label}

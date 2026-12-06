@@ -40,9 +40,32 @@ Everything in the admin's **Learn** group feeds one hub at `/learning`, with tab
 
 **The reading log (daily / weekly sources and takeaways)**
 
+**The fast way: quick capture (`/learning/log/new`)**
+
+A one-screen form for logging something in a few seconds. Paste the link, and the
+title, author and type fill themselves in (it also tells you if you've logged that
+link before). Type your takeaways, tap a course or track chip if it's for one, and
+press **Save to log** (or ⌘/Ctrl + Enter). **Log another** starts a fresh form.
+
+Ways to open it, already filled in:
+
+- **Phone (Android):** install the site (browser menu → *Install app* / *Add to Home
+  screen*). Then use **Share** in YouTube, Chrome, or any app, and pick the site. A
+  long-press on the app icon also shows a *Log what you read* shortcut.
+- **Computer:** drag the **📚 Log it** button from the bottom of the quick-capture
+  page to your bookmarks bar. Click it on any page; text you've highlighted becomes a
+  takeaway. On iPhone, add the same bookmarklet in Safari (iOS doesn't list installed
+  sites in the Share menu).
+- **📚 Log** in the author-mode bar, *📚 Log what you read* on the dashboard, and
+  *+ Log what you read* on the learning pages.
+
+If you're logged out, it sends you to the admin login and then back, with the
+shared link kept.
+
+**The full form**
+
 Whenever you read an article or paper, watch a lecture or video, or listen to a
-podcast, open **Learn → Reading log → Create** (or *📚 Log what you read* on the
-dashboard) and fill in:
+podcast, open **Learn → Reading log → Create** and fill in:
 
 - **Title**, and the **Link** if there is one
 - **Type** (article, paper, chapter, lecture / slides, video, podcast, docs, post …)

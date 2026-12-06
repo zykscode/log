@@ -5,7 +5,8 @@
  *  static     /_next/static/*, fonts, icons — cache-first (file names are hashed)
  *  images     stale-while-revalidate, capped (incl. media on the Vercel Blob CDN)
  *  never      /admin, /api (except media files), /next/* (except share images),
- *             author-mode / private responses, Next.js data requests
+ *             the reading-log quick-add form, author-mode / private responses,
+ *             Next.js data requests
  */
 const VERSION = 'v1';
 const STATIC_CACHE = `zyk-static-${VERSION}`;
@@ -19,7 +20,7 @@ const MAX_IMAGES = 300;
 // Media hosts that send CORS headers: fetched in `cors` mode so cached copies
 // are real responses, not opaque ones (which browsers count as ~7 MB each).
 const CORS_IMAGE_HOSTS = [/\.public\.blob\.vercel-storage\.com$/];
-const NEVER = [/^\/admin/, /^\/api\/(?!media\/file\/)/, /^\/next\/(?!og)/, /^\/_next\/webpack-hmr/, /^\/sw\.js$/, /^\/__nextjs/];
+const NEVER = [/^\/admin/, /^\/learning\/log\/new/, /^\/api\/(?!media\/file\/)/, /^\/next\/(?!og)/, /^\/_next\/webpack-hmr/, /^\/sw\.js$/, /^\/__nextjs/];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
